@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation &amp; API Guide — Social Pipeline Automation</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/app-icon.png" alt="Social Pipeline Automation icon" />
+        <span>Social Pipeline Automation</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html">Workspace</a>
+        <a href="composer.html">TikTok Composer</a>
+        <a href="validator.html">Spec Validator</a>
+        <a class="active" href="docs.html">Docs &amp; API</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container legal">
+    <article class="card">
+      <h1>Documentation &amp; TikTok Integration Guide</h1>
+      <p class="muted">
+        Architecture overview for Social Pipeline Automation using TikTok Login Kit (OAuth 2.0 + PKCE) and Content Posting API.
+      </p>
+
+      <h2>1. End-to-End Publishing Flow</h2>
+      <ol>
+        <li><strong>Workspace Planning:</strong> Creators organize documentary episodes, captions, hashtags, and staggered Long/Short release times in the <a href="index.html">Workspace</a> and verify MP4 specifications in the <a href="validator.html">Spec Validator</a>.</li>
+        <li><strong>Creator Authorization (Login Kit):</strong> From the <a href="composer.html">TikTok Composer</a> connected to the local desktop bridge (<code>http://127.0.0.1:8765/callback</code>), the creator authorizes their own TikTok account with PKCE (<code>S256</code>) for <code>user.info.basic</code>, <code>video.upload</code>, and <code>video.publish</code>.</li>
+        <li><strong>Live Capability Query:</strong> Immediately after OAuth, the composer calls <code>POST /v2/post/publish/creator_info/query/</code> to display the creator's real nickname, avatar, maximum allowed video duration, available privacy options, and disabled Comment/Duet/Stitch restrictions.</li>
+        <li><strong>Explicit Creator Controls:</strong> Privacy selection starts blank with no preset default. Comment, Duet, and Stitch controls default to unchecked and disable automatically when turned off in the creator's TikTok settings. Commercial Content disclosures prevent selecting Private visibility for Branded Content, and explicit Music Usage Confirmation is required before submission.</li>
+        <li><strong>Chunked Upload &amp; Status Polling:</strong> Videos are initialized via <code>/v2/post/publish/video/init/</code> (Direct Post) or <code>/v2/post/publish/inbox/video/init/</code> (Draft Upload), streamed via <code>FILE_UPLOAD</code> byte-range PUT chunks, and monitored via <code>/v2/post/publish/status/fetch/</code>.</li>
+      </ol>
+
+      <h2>2. Scopes Used</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Scope</th><th>Product</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>user.info.basic</code></td><td>Login Kit</td><td>Display creator identity (nickname and avatar) inside the composer header.</td></tr>
+          <tr><td><code>video.publish</code></td><td>Content Posting API</td><td>Query creator limits and directly publish creator-approved videos with user-selected privacy, interaction, and disclosure settings.</td></tr>
+          <tr><td><code>video.upload</code></td><td>Content Posting API</td><td>Send creator-owned videos to TikTok Draft Inbox when manual mobile editing is preferred.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. Security &amp; Revocation</h2>
+      <p>
+        OAuth credentials never live in static browser source code. Tokens remain encrypted inside the creator's private environment and can be revoked at any time from TikTok mobile settings (<strong>Settings &amp; privacy &rarr; Security &rarr; Manage app permissions</strong>).
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    Social Pipeline Automation &middot;
+    <a href="index.html">Workspace</a> &middot;
+    <a href="terms.html">Terms of Service</a> &middot;
+    <a href="privacy.html">Privacy Policy</a> &middot;
+    <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>
+  </footer>
+</body>
+</html>

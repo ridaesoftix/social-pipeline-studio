@@ -4,18 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TikTok Direct Post Composer — Social Pipeline Automation</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html">
-        <span class="brand-badge">SP</span>
+        <img class="brand-logo" src="assets/app-icon.png" alt="Social Pipeline Automation icon" />
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a href="index.html">Home</a>
+        <a href="index.html">Workspace</a>
         <a class="active" href="composer.html">TikTok Composer</a>
+        <a href="validator.html">Spec Validator</a>
+        <a href="docs.html">Docs &amp; API</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>
       </nav>
@@ -318,6 +323,10 @@
 
     async function initBridge() {
       const params = new URLSearchParams(window.location.search);
+      if (params.get("caption")) {
+        el("captionInput").value = params.get("caption");
+        el("captionCount").textContent = `(${el("captionInput").value.length} / 2200)`;
+      }
       if (params.get("connected") === "1") {
         el("statusBanner").style.display = "block";
         el("statusBanner").textContent = "TikTok account authorized via OAuth! Live creator info loaded.";

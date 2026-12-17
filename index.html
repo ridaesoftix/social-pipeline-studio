@@ -4,18 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Social Pipeline Automation — Creator Publishing Studio</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html">
-        <span class="brand-badge">SP</span>
+        <img class="brand-logo" src="assets/app-icon.png" alt="Social Pipeline Automation icon" />
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a class="active" href="index.html">Home</a>
+        <a class="active" href="index.html">Workspace</a>
         <a href="composer.html">TikTok Composer</a>
+        <a href="validator.html">Spec Validator</a>
+        <a href="docs.html">Docs &amp; API</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>
       </nav>
@@ -23,49 +28,393 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <h1>Creator Publishing Studio for Owned Video Channels</h1>
-      <p>
-        <strong>Social Pipeline Automation</strong> connects creator-owned TikTok accounts via official
-        TikTok Login Kit and Content Posting API, displaying creator limits from
-        <code>/v2/post/publish/creator_info/query/</code> alongside explicit privacy, interaction,
-        commercial content disclosure, and policy confirmation controls before publishing.
-      </p>
+    <div class="workspace-header">
+      <div>
+        <h1>Creator Publishing Workspace</h1>
+        <div class="muted">
+          Plan multi-channel documentary episodes, validate MP4 specs, build captions, and publish via TikTok Content Posting API.
+        </div>
+      </div>
       <div class="btn-row">
         <a class="btn btn-primary" href="composer.html">Open TikTok Direct Post Composer</a>
-        <a class="btn" href="terms.html">Terms of Service</a>
-        <a class="btn" href="privacy.html">Privacy Policy</a>
+        <a class="btn" href="validator.html">Open Media Spec Validator</a>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Queued Episodes</div>
+        <div id="kpiEpisodes" class="kpi-value">0</div>
+        <div class="muted">Stored locally in workspace</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Supported Channels</div>
+        <div class="kpi-value">TikTok &middot; YT &middot; FB</div>
+        <div class="muted">Long-form + staggered Short/Reel</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Caption Length</div>
+        <div id="kpiCaptionLen" class="kpi-value">0 / 2200</div>
+        <div class="muted">TikTok Direct Post title limit</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Next Computed Slot</div>
+        <div id="kpiNextSlot" class="kpi-value">--</div>
+        <div id="kpiNextTz" class="muted">Select timezone below</div>
       </div>
     </section>
 
-    <section class="grid-3">
+    <section class="grid-2">
       <div class="card">
-        <h3>1. Live Creator Info</h3>
-        <p class="muted">
-          Fetches connected creator nickname, avatar, allowed privacy levels, and maximum video duration
-          directly from TikTok before enabling upload controls.
-        </p>
+        <h2>1. Episode Planner &amp; Caption Builder</h2>
+        <div class="field">
+          <label class="field-label" for="epBrand">Channel Workspace</label>
+          <select id="epBrand">
+            <option value="Parallax Files|America/New_York|14:00|4|#ParallaxFiles #VideoEssay #Documentary">Parallax Files (English · America/New_York)</option>
+            <option value="Khmer Dossier|Asia/Phnom_Penh|18:00|3|#KhmerDossier #Khmer #DocumentaryKH">Khmer Dossier (Khmer · Asia/Phnom_Penh)</option>
+            <option value="The Blindspot|America/New_York|12:00|4|#TheBlindspot #VideoEssay #HiddenHistory">The Blindspot (English · America/New_York)</option>
+            <option value="Custom Channel|UTC|15:00|3|#Documentary #Explainer">Custom Channel (UTC)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="epTitle">
+            Episode Title <span id="titleCounter" class="muted">(0 / 100)</span>
+          </label>
+          <input id="epTitle" type="text" maxlength="100" placeholder="e.g. Why Modern Science Needs 100-Year-Old Sunken Warships" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="epPillar">Content Pillar</label>
+          <select id="epPillar">
+            <option value="Mind-Bending Engineering">Mind-Bending Engineering</option>
+            <option value="Hidden History">Hidden History</option>
+            <option value="Unexplained Science">Unexplained Science</option>
+            <option value="Covert Economics">Covert Economics</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="epHook">TikTok Caption &amp; Description</label>
+          <textarea id="epHook" maxlength="2200" placeholder="Write your episode hook, summary, and call to action..."></textarea>
+          <div class="chip-row" aria-label="Hashtag presets">
+            <button type="button" class="chip" data-tag="#Engineering">+ #Engineering</button>
+            <button type="button" class="chip" data-tag="#HiddenHistory">+ #HiddenHistory</button>
+            <button type="button" class="chip" data-tag="#Science">+ #Science</button>
+            <button type="button" class="chip" data-tag="#Economics">+ #Economics</button>
+            <button type="button" class="chip" data-tag="#VideoEssay">+ #VideoEssay</button>
+            <button type="button" class="chip" data-tag="#Documentary">+ #Documentary</button>
+          </div>
+        </div>
+
+        <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label class="field-label" for="epDate">Target Publish Date</label>
+            <input id="epDate" type="text" placeholder="YYYY-MM-DD" />
+          </div>
+          <div>
+            <label class="field-label" for="epLongTime">Long Slot Time (24h)</label>
+            <input id="epLongTime" type="text" value="14:00" placeholder="HH:MM" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="addQueueBtn" type="button" class="btn btn-primary">Add Episode to Queue</button>
+          <button id="sendComposerBtn" type="button" class="btn">Send Caption to TikTok Composer</button>
+          <button id="copyCaptionBtn" type="button" class="btn">Copy Caption</button>
+        </div>
+        <div id="builderMsg" class="alert alert-ok" style="display:none;margin-top:12px;"></div>
       </div>
+
       <div class="card">
-        <h3>2. Explicit Privacy &amp; Toggles</h3>
-        <p class="muted">
-          Requires manual selection of post visibility (no preset default) and leaves Comment, Duet, and
-          Stitch interactions unchecked until explicitly chosen by the creator.
+        <h2>2. Instant MP4 Pre-Flight Inspector</h2>
+        <p class="muted" style="margin-top:0;">
+          Inspect any local MP4 or MOV file directly in your browser before uploading to TikTok. Files stay 100% on your device.
         </p>
+
+        <div class="field">
+          <label class="field-label" for="quickVideoInput">Select Video File (.mp4 / .mov)</label>
+          <input id="quickVideoInput" type="file" accept="video/mp4,video/quicktime,video/*" />
+        </div>
+
+        <div class="field">
+          <video id="quickPreview" class="preview-player" style="max-height:250px;" controls playsinline></video>
+        </div>
+
+        <div id="specSummary">
+          <div class="spec-row"><span>Resolution &amp; Aspect</span><strong id="specRes">No file loaded</strong></div>
+          <div class="spec-row"><span>Duration (TikTok max 600s–3600s)</span><strong id="specDur">--</strong></div>
+          <div class="spec-row"><span>File Size &amp; Upload Chunks</span><strong id="specSize">--</strong></div>
+          <div class="spec-row"><span>Direct Post Readiness</span><strong id="specReady">--</strong></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <a class="btn" style="width:100%;" href="validator.html">Open Full Cross-Platform Spec Validator</a>
+        </div>
       </div>
-      <div class="card">
-        <h3>3. Commercial &amp; Music Policy</h3>
-        <p class="muted">
-          Enforces TikTok Commercial Content disclosures (Brand Organic and Branded Content), prevents
-          private branded posts, and confirms TikTok Music Usage &amp; Branded Content terms.
-        </p>
+    </section>
+
+    <section class="card">
+      <div class="workspace-header" style="margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">3. Scheduled Publishing Queue</h2>
+          <div class="muted">Collision-free daily episode queue with staggered Long &amp; Short release times.</div>
+        </div>
+        <div class="btn-row">
+          <button id="exportJsonBtn" type="button" class="btn">Export Queue JSON</button>
+          <button id="clearQueueBtn" type="button" class="btn">Reset Sample Queue</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Episode &amp; Pillar</th>
+              <th>Long Slot</th>
+              <th>Short Slot</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody"></tbody>
+        </table>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    Social Pipeline Automation &middot; Operated by ridaesoftix &middot; Contact:
-    <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>
+    Social Pipeline Automation &middot; Operated by ridaesoftix &middot;
+    <a href="docs.html">Documentation</a> &middot;
+    <a href="terms.html">Terms of Service</a> &middot;
+    <a href="privacy.html">Privacy Policy</a> &middot;
+    Contact: <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>
   </footer>
+
+  <script>
+    const STORAGE_KEY = "sp_workspace_queue_v1";
+    const $ = (id) => document.getElementById(id);
+
+    const DEFAULT_QUEUE = [
+      {
+        id: "sample-1",
+        channel: "Parallax Files",
+        timezone: "America/New_York",
+        title: "The MSG Company Behind Every Modern AI Chip",
+        pillar: "Covert Economics",
+        caption: "How a century-old seasoning manufacturer came to produce the microscopic insulating film inside nearly every advanced AI processor. #ParallaxFiles #CovertEconomics #Semiconductors #VideoEssay",
+        longSlot: "2026-12-17 14:00 (America/New_York)",
+        shortSlot: "2026-12-17 18:00 (America/New_York)"
+      },
+      {
+        id: "sample-2",
+        channel: "Khmer Dossier",
+        timezone: "Asia/Phnom_Penh",
+        title: "Why Modern Science Needs 100-Year-Old Sunken Warships",
+        pillar: "Unexplained Science",
+        caption: "Every ton of steel forged after 1945 carries trace atmospheric radiation—making sunken pre-war hulls priceless for modern physics. #KhmerDossier #Science #History #LowBackgroundSteel",
+        longSlot: "2026-12-18 18:00 (Asia/Phnom_Penh)",
+        shortSlot: "2026-12-18 21:00 (Asia/Phnom_Penh)"
+      }
+    ];
+
+    function loadQueue() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_e) {}
+      return DEFAULT_QUEUE.slice();
+    }
+
+    function saveQueue(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (_e) {}
+    }
+
+    let queue = loadQueue();
+
+    function parseBrandSelection() {
+      const [channel, tz, defaultTime, offsetStr, defaultTags] = $("epBrand").value.split("|");
+      return { channel, tz, defaultTime, offsetHours: Number(offsetStr) || 3, defaultTags };
+    }
+
+    function computeSlotStrings() {
+      const { tz, offsetHours } = parseBrandSelection();
+      const dateStr = $("epDate").value.trim() || new Date().toISOString().slice(0, 10);
+      const timeStr = $("epLongTime").value.trim() || "14:00";
+      const [hh, mm] = timeStr.split(":").map((n) => parseInt(n, 10) || 0);
+      const shortH = (hh + offsetHours) % 24;
+      const pad = (n) => String(n).padStart(2, "0");
+      const longSlot = `${dateStr} ${pad(hh)}:${pad(mm)} (${tz})`;
+      const shortSlot = `${dateStr} ${pad(shortH)}:${pad(mm)} (${tz})`;
+      $("kpiNextSlot").textContent = `${pad(hh)}:${pad(mm)} / ${pad(shortH)}:${pad(mm)}`;
+      $("kpiNextTz").textContent = `${dateStr} · ${tz}`;
+      return { longSlot, shortSlot, tz };
+    }
+
+    function updateCounters() {
+      const titleLen = $("epTitle").value.length;
+      const capLen = $("epHook").value.length;
+      $("titleCounter").textContent = `(${titleLen} / 100)`;
+      $("kpiCaptionLen").textContent = `${capLen} / 2200`;
+    }
+
+    function flashMessage(msg) {
+      const box = $("builderMsg");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(flashMessage._t);
+      flashMessage._t = setTimeout(() => { box.style.display = "none"; }, 4000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderQueue() {
+      $("kpiEpisodes").textContent = String(queue.length);
+      const tbody = $("queueBody");
+      if (!queue.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No episodes queued yet. Use the planner above to add an episode.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = queue.map((item) => `
+        <tr>
+          <td><strong>${escapeHtml(item.channel)}</strong></td>
+          <td>
+            <div><strong>${escapeHtml(item.title)}</strong></div>
+            <div class="muted">${escapeHtml(item.pillar)} &middot; ${escapeHtml((item.caption || "").slice(0, 90))}${(item.caption || "").length > 90 ? "..." : ""}</div>
+          </td>
+          <td>${escapeHtml(item.longSlot)}</td>
+          <td>${escapeHtml(item.shortSlot)}</td>
+          <td>
+            <div class="btn-row" style="gap:6px;">
+              <a class="btn" style="padding:6px 10px;font-size:0.82rem;" href="composer.html?caption=${encodeURIComponent(item.caption || item.title)}">Compose</a>
+              <button type="button" class="btn" style="padding:6px 10px;font-size:0.82rem;" data-del="${escapeHtml(item.id)}">Remove</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          queue = queue.filter((q) => q.id !== btn.getAttribute("data-del"));
+          saveQueue(queue);
+          renderQueue();
+        });
+      });
+    }
+
+    $("epBrand").addEventListener("change", () => {
+      const { defaultTime } = parseBrandSelection();
+      $("epLongTime").value = defaultTime;
+      computeSlotStrings();
+    });
+
+    ["epDate", "epLongTime"].forEach((id) => $(id).addEventListener("input", computeSlotStrings));
+    ["epTitle", "epHook"].forEach((id) => $(id).addEventListener("input", updateCounters));
+
+    document.querySelectorAll(".chip[data-tag]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const tag = chip.getAttribute("data-tag");
+        const box = $("epHook");
+        if (!box.value.includes(tag)) {
+          box.value = box.value.trim() ? `${box.value.trim()} ${tag}` : tag;
+          updateCounters();
+        }
+      });
+    });
+
+    $("addQueueBtn").addEventListener("click", () => {
+      const title = $("epTitle").value.trim();
+      if (!title) {
+        flashMessage("Enter an episode title before adding to the queue.");
+        return;
+      }
+      const { channel, tz, defaultTags } = parseBrandSelection();
+      const { longSlot, shortSlot } = computeSlotStrings();
+      const rawHook = $("epHook").value.trim();
+      const caption = rawHook || `${title}\n\n${defaultTags}`;
+      queue.unshift({
+        id: `ep-${Date.now()}`,
+        channel,
+        timezone: tz,
+        title,
+        pillar: $("epPillar").value,
+        caption,
+        longSlot,
+        shortSlot
+      });
+      saveQueue(queue);
+      renderQueue();
+      flashMessage(`Added "${title}" to the publishing queue.`);
+    });
+
+    $("sendComposerBtn").addEventListener("click", () => {
+      const cap = $("epHook").value.trim() || $("epTitle").value.trim();
+      window.location.href = cap ? `composer.html?caption=${encodeURIComponent(cap)}` : "composer.html";
+    });
+
+    $("copyCaptionBtn").addEventListener("click", async () => {
+      const text = $("epHook").value.trim() || $("epTitle").value.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        flashMessage("Caption copied to clipboard.");
+      } catch (_e) {
+        flashMessage("Select and copy the caption text above.");
+      }
+    });
+
+    $("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(queue, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "social-pipeline-queue.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("clearQueueBtn").addEventListener("click", () => {
+      queue = DEFAULT_QUEUE.slice();
+      saveQueue(queue);
+      renderQueue();
+      flashMessage("Restored sample publishing queue.");
+    });
+
+    $("quickVideoInput").addEventListener("change", (evt) => {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const vid = $("quickPreview");
+      vid.src = URL.createObjectURL(file);
+      vid.onloadedmetadata = () => {
+        const w = vid.videoWidth;
+        const h = vid.videoHeight;
+        const dur = Number(vid.duration || 0);
+        const mb = file.size / (1024 * 1024);
+        const aspect = h > w ? "Vertical (9:16 Short/Reel)" : "Landscape (16:9 Long-form)";
+        const chunkSize = file.size <= 64 * 1024 * 1024 ? file.size : 10 * 1024 * 1024;
+        const chunks = Math.max(1, Math.floor(file.size / chunkSize));
+        $("specRes").textContent = `${w}x${h} · ${aspect}`;
+        $("specDur").textContent = `${dur.toFixed(1)}s`;
+        $("specSize").textContent = `${mb.toFixed(2)} MB (${chunks} upload chunk${chunks === 1 ? "" : "s"})`;
+        const ok = w >= 540 && h >= 540 && dur >= 3 && dur <= 3600 && mb <= 4096;
+        $("specReady").innerHTML = ok
+          ? `<span class="badge-pass">PASS — Ready for TikTok Direct Post</span>`
+          : `<span class="badge-warn">Check resolution (&ge;540p) or duration (3s–3600s)</span>`;
+      };
+    });
+
+    $("epDate").value = new Date().toISOString().slice(0, 10);
+    computeSlotStrings();
+    updateCounters();
+    renderQueue();
+  </script>
 </body>
 </html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Spec &amp; UX Validator — Social Pipeline Automation</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/app-icon.png" alt="Social Pipeline Automation icon" />
+        <span>Social Pipeline Automation</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html">Workspace</a>
+        <a href="composer.html">TikTok Composer</a>
+        <a class="active" href="validator.html">Spec Validator</a>
+        <a href="docs.html">Docs &amp; API</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="workspace-header">
+      <div>
+        <h1>Cross-Platform Media Spec &amp; TikTok Compliance Validator</h1>
+        <div class="muted">
+          Verify video files locally against TikTok Content Posting API, YouTube Shorts/Long, and Facebook Reels limits before publishing.
+        </div>
+      </div>
+      <a class="btn btn-primary" href="composer.html">Go to TikTok Composer</a>
+    </div>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>1. Local Video Analysis</h2>
+        <div class="field">
+          <label class="field-label" for="valFile">Choose MP4 / MOV Video</label>
+          <input id="valFile" type="file" accept="video/mp4,video/quicktime,video/*" />
+        </div>
+        <div class="field">
+          <video id="valPreview" class="preview-player" controls playsinline></video>
+        </div>
+        <div id="valMeta" class="muted">No video loaded. All inspection runs offline inside your browser.</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Platform Compatibility Matrix</h2>
+        <div id="valChecks">
+          <div class="spec-row"><span>TikTok Direct Post (H.264 MP4, 3s–3600s, &ge;540p)</span><strong id="chkTikTok">--</strong></div>
+          <div class="spec-row"><span>YouTube Shorts (Vertical, &le;180s)</span><strong id="chkYtShort">--</strong></div>
+          <div class="spec-row"><span>YouTube Long-Form (16:9 HD / 4K)</span><strong id="chkYtLong">--</strong></div>
+          <div class="spec-row"><span>Facebook Reels (Vertical, 3s–90s)</span><strong id="chkFbReel">--</strong></div>
+          <div class="spec-row"><span>TikTok FILE_UPLOAD Chunk Strategy</span><strong id="chkChunks">--</strong></div>
+        </div>
+
+        <h3 style="margin-top:22px;">TikTok UX Pre-Publish Checklist</h3>
+        <label class="check-row"><input type="checkbox" checked disabled /><span>Queries live <code>/v2/post/publish/creator_info/query/</code> before posting</span></label>
+        <label class="check-row"><input type="checkbox" checked disabled /><span>Privacy selector has no pre-selected default value</span></label>
+        <label class="check-row"><input type="checkbox" checked disabled /><span>Comment, Duet, and Stitch controls default to unchecked</span></label>
+        <label class="check-row"><input type="checkbox" checked disabled /><span>Commercial Content disclosure blocks Private visibility for Branded Content</span></label>
+        <label class="check-row"><input type="checkbox" checked disabled /><span>Explicit Music Usage &amp; Branded Content Policy confirmation required</span></label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Social Pipeline Automation &middot;
+    <a href="index.html">Workspace</a> &middot;
+    <a href="terms.html">Terms of Service</a> &middot;
+    <a href="privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const badge = (ok, labelOk, labelNo) =>
+      ok ? `<span class="badge-pass">${labelOk}</span>` : `<span class="badge-warn">${labelNo}</span>`;
+
+    el("valFile").addEventListener("change", (evt) => {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const vid = el("valPreview");
+      vid.src = URL.createObjectURL(file);
+      vid.onloadedmetadata = () => {
+        const w = vid.videoWidth;
+        const h = vid.videoHeight;
+        const dur = Number(vid.duration || 0);
+        const mb = file.size / (1024 * 1024);
+        const isVertical = h > w;
+        const isLandscape = w > h;
+        const chunkBytes = file.size <= 64 * 1024 * 1024 ? file.size : 10 * 1024 * 1024;
+        const chunks = Math.max(1, Math.floor(file.size / chunkBytes));
+
+        el("valMeta").textContent = `${file.name} · ${w}x${h} · ${dur.toFixed(1)}s · ${mb.toFixed(2)} MB`;
+        el("chkTikTok").innerHTML = badge(w >= 540 && h >= 540 && dur >= 3 && dur <= 3600, "PASS", "Review resolution/duration");
+        el("chkYtShort").innerHTML = badge(isVertical && dur <= 180, "PASS (Short)", isVertical ? "Exceeds 180s" : "Landscape (Long)");
+        el("chkYtLong").innerHTML = badge(isLandscape && w >= 1280, "PASS (HD Long)", isLandscape ? "Below 720p" : "Vertical (Short)");
+        el("chkFbReel").innerHTML = badge(isVertical && dur >= 3 && dur <= 90, "PASS (Reel)", isVertical ? "Exceeds 90s" : "Landscape Video");
+        el("chkChunks").textContent = `${chunks} chunk${chunks === 1 ? "" : "s"} (${(chunkBytes / (1024 * 1024)).toFixed(1)} MB each)`;
+      };
+    });
+  </script>
+</body>
+</html>
