@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation &amp; API Guide — Social Pipeline Automation</title>
+  <title>Documentation &amp; API Integration Guide — Social Pipeline Automation</title>
+  <meta name="description" content="Complete user documentation and technical architecture guide for Social Pipeline Automation using TikTok Login Kit (OAuth 2.0 + PKCE) and Content Posting API." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="shortcut icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -17,10 +18,11 @@
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a href="index.html">Workspace</a>
+        <a href="index.html">Home &amp; Studio</a>
         <a href="composer.html">TikTok Composer</a>
         <a href="validator.html">Spec Validator</a>
-        <a class="active" href="docs.html">Docs &amp; API</a>
+        <a class="active" href="docs.html">Documentation</a>
+        <a href="about.html">About &amp; Support</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>
       </nav>
@@ -31,43 +33,106 @@
     <article class="card">
       <h1>Documentation &amp; TikTok Integration Guide</h1>
       <p class="muted">
-        Architecture overview for Social Pipeline Automation using TikTok Login Kit (OAuth 2.0 + PKCE) and Content Posting API.
+        Complete setup guide, OAuth 2.0 PKCE workflow, and Content Posting API architecture for <strong>Social Pipeline Automation</strong>, operated by Sean Sopheak Rida.
       </p>
 
-      <h2>1. End-to-End Publishing Flow</h2>
+      <h2>1. End-to-End Creator Publishing Workflow</h2>
       <ol>
-        <li><strong>Workspace Planning:</strong> Creators organize documentary episodes, captions, hashtags, and staggered Long/Short release times in the <a href="index.html">Workspace</a> and verify MP4 specifications in the <a href="validator.html">Spec Validator</a>.</li>
-        <li><strong>Creator Authorization (Login Kit):</strong> From the <a href="composer.html">TikTok Composer</a> connected to the local desktop bridge (<code>http://127.0.0.1:8765/callback</code>), the creator authorizes their own TikTok account with PKCE (<code>S256</code>) for <code>user.info.basic</code>, <code>video.upload</code>, and <code>video.publish</code>.</li>
-        <li><strong>Live Capability Query:</strong> Immediately after OAuth, the composer calls <code>POST /v2/post/publish/creator_info/query/</code> to display the creator's real nickname, avatar, maximum allowed video duration, available privacy options, and disabled Comment/Duet/Stitch restrictions.</li>
-        <li><strong>Explicit Creator Controls:</strong> Privacy selection starts blank with no preset default. Comment, Duet, and Stitch controls default to unchecked and disable automatically when turned off in the creator's TikTok settings. Commercial Content disclosures prevent selecting Private visibility for Branded Content, and explicit Music Usage Confirmation is required before submission.</li>
-        <li><strong>Chunked Upload &amp; Status Polling:</strong> Videos are initialized via <code>/v2/post/publish/video/init/</code> (Direct Post) or <code>/v2/post/publish/inbox/video/init/</code> (Draft Upload), streamed via <code>FILE_UPLOAD</code> byte-range PUT chunks, and monitored via <code>/v2/post/publish/status/fetch/</code>.</li>
+        <li><strong>Episode Preparation (<a href="index.html">Home &amp; Studio</a>):</strong> Creators draft or parse Markdown publishing kits into clean titles, descriptions, hashtags, and collision-free staggered release windows.</li>
+        <li><strong>Local Pre-Flight Validation (<a href="validator.html">Spec Validator</a>):</strong> MP4/MOV video files are verified locally in the browser for resolution, aspect ratio, duration, bitrate, and TikTok <code>FILE_UPLOAD</code> byte-range chunking.</li>
+        <li><strong>TikTok Authorization (Login Kit + PKCE):</strong> Creators authorize their TikTok account using OAuth 2.0 with PKCE (<code>S256</code>) and cryptographic state verification for <code>user.info.basic</code>, <code>video.upload</code>, and <code>video.publish</code>.</li>
+        <li><strong>Live Capability Query:</strong> The <a href="composer.html">TikTok Composer</a> queries <code>POST /v2/post/publish/creator_info/query/</code> to populate live nickname, avatar, maximum video post duration, available privacy visibility levels, and account-level Comment, Duet, and Stitch restrictions.</li>
+        <li><strong>Explicit Creator Configuration:</strong> Privacy level starts blank with no preset default. Comment, Duet, and Stitch checkboxes default to unchecked and disable automatically when turned off in TikTok settings. Commercial Content disclosures enforce Branded Content privacy restrictions (blocking <code>SELF_ONLY</code>), and affirmative Music Usage Confirmation is required before submission.</li>
+        <li><strong>Direct Chunked Upload &amp; Status Tracking:</strong> Approved videos initialize via <code>/v2/post/publish/video/init/</code> (Direct Post) or <code>/v2/post/publish/inbox/video/init/</code> (Draft Inbox), upload via byte-range <code>PUT</code> chunks to TikTok's upload URL, and poll <code>/v2/post/publish/status/fetch/</code> until <code>PUBLISH_COMPLETE</code>.</li>
       </ol>
 
-      <h2>2. Scopes Used</h2>
-      <table class="data-table">
-        <thead>
-          <tr><th>Scope</th><th>Product</th><th>Purpose</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>user.info.basic</code></td><td>Login Kit</td><td>Display creator identity (nickname and avatar) inside the composer header.</td></tr>
-          <tr><td><code>video.publish</code></td><td>Content Posting API</td><td>Query creator limits and directly publish creator-approved videos with user-selected privacy, interaction, and disclosure settings.</td></tr>
-          <tr><td><code>video.upload</code></td><td>Content Posting API</td><td>Send creator-owned videos to TikTok Draft Inbox when manual mobile editing is preferred.</td></tr>
-        </tbody>
-      </table>
-
-      <h2>3. Security &amp; Revocation</h2>
+      <h2 id="desktop-oauth">2. Desktop OAuth Companion Bridge</h2>
       <p>
-        OAuth credentials never live in static browser source code. Tokens remain encrypted inside the creator's private environment and can be revoked at any time from TikTok mobile settings (<strong>Settings &amp; privacy &rarr; Security &rarr; Manage app permissions</strong>).
+        To keep OAuth client credentials and creator video files completely off third-party intermediary servers, <strong>Social Pipeline Automation</strong> pairs its web interface with a lightweight desktop companion bridge listening exclusively on loopback <code>http://127.0.0.1:8765</code>:
+      </p>
+      <ul>
+        <li><strong>Redirect URI:</strong> <code>http://127.0.0.1:8765/callback</code> (Desktop Login Kit).</li>
+        <li><strong>PKCE Handshake:</strong> Generates a fresh cryptographic <code>code_verifier</code> and <code>S256</code> <code>code_challenge</code> for every OAuth authorization session.</li>
+        <li><strong>Direct Upload:</strong> Streams selected MP4 files directly from your local disk to TikTok's official <code>open-upload.tiktokapis.com</code> endpoint over HTTPS.</li>
+      </ul>
+      <pre class="code-block"># Start the local Social Pipeline Automation desktop bridge
+python scripts/tiktok_composer_server.py --port 8765
+
+# Open the connected TikTok Direct Post Composer in your browser
+http://127.0.0.1:8765/composer.html</pre>
+
+      <h2>3. Authorized TikTok Scopes</h2>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Scope</th><th>TikTok Product</th><th>Exact Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>user.info.basic</code></td><td>Login Kit</td><td>Display the authenticated creator's nickname and avatar in the composer header so creators confirm the target account before posting.</td></tr>
+            <tr><td><code>video.publish</code></td><td>Content Posting API</td><td>Query live account limits via <code>creator_info/query</code> and directly publish creator-approved videos with chosen privacy, interaction, and disclosure controls.</td></tr>
+            <tr><td><code>video.upload</code></td><td>Content Posting API</td><td>Upload creator-owned videos to TikTok Draft Inbox when additional editing inside the TikTok mobile app is preferred.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>4. Supported Video &amp; Caption Specifications</h2>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Platform</th><th>Aspect Ratio</th><th>Duration</th><th>Caption / Title Limit</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TikTok Direct Post</strong></td><td>9:16 Vertical or 16:9 Landscape (&ge;540p)</td><td>3s – 600s+ (capped by creator limit)</td><td>2,200 characters</td></tr>
+            <tr><td><strong>YouTube Long-Form</strong></td><td>16:9 Landscape (1080p / 4K)</td><td>Unlimited (verified channel)</td><td>100-char Title / 5,000-char Description</td></tr>
+            <tr><td><strong>YouTube Shorts</strong></td><td>9:16 Vertical (1080&times;1920)</td><td>Up to 180 seconds</td><td>100-char Title / 5,000-char Description</td></tr>
+            <tr><td><strong>Facebook Video &amp; Reels</strong></td><td>16:9 Video / 9:16 Reel</td><td>Reels: 3s – 90s</td><td>Clean Title + Hook + Hashtags</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Security, Privacy &amp; Token Revocation</h2>
+      <p>
+        OAuth credentials are never embedded in public frontend source code. Creators may disconnect Social Pipeline Automation at any time directly inside TikTok (<strong>Profile &rarr; Menu &rarr; Settings and privacy &rarr; Security and permissions &rarr; Apps and services permissions &rarr; Social Pipeline Automation &rarr; Remove access</strong>) or request full data deletion by emailing <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a> for full legal details.
       </p>
     </article>
   </main>
 
   <footer class="site-footer">
-    Social Pipeline Automation &middot;
-    <a href="index.html">Workspace</a> &middot;
-    <a href="terms.html">Terms of Service</a> &middot;
-    <a href="privacy.html">Privacy Policy</a> &middot;
-    <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Social Pipeline Automation</h4>
+        <p class="muted" style="margin:0;">
+          Multi-platform video creator publishing studio and TikTok Content Posting API compliance toolkit operated by Sean Sopheak Rida.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="index.html">Home &amp; Studio Workspace</a></li>
+          <li><a href="composer.html">TikTok Direct Post Composer</a></li>
+          <li><a href="validator.html">Media Spec Validator</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="docs.html">Documentation &amp; API Guide</a></li>
+          <li><a href="about.html">About, FAQ &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Contact</h4>
+        <ul>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Sean Sopheak Rida &middot; Social Pipeline Automation</span>
+      <span><a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a></span>
+    </div>
   </footer>
 </body>
 </html>

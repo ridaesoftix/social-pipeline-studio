@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Social Pipeline Automation — Creator Publishing Studio</title>
+  <title>Social Pipeline Automation — Multi-Platform Creator Publishing Studio</title>
+  <meta name="description" content="Social Pipeline Automation is a multi-platform video creator publishing studio with local MP4 validation, publishing kit formatting, collision-free scheduling, and TikTok Content Posting API compliance." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="shortcut icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -17,10 +18,11 @@
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a class="active" href="index.html">Workspace</a>
+        <a class="active" href="index.html">Home &amp; Studio</a>
         <a href="composer.html">TikTok Composer</a>
         <a href="validator.html">Spec Validator</a>
-        <a href="docs.html">Docs &amp; API</a>
+        <a href="docs.html">Documentation</a>
+        <a href="about.html">About &amp; Support</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>
       </nav>
@@ -28,78 +30,153 @@
   </header>
 
   <main class="container">
-    <div class="workspace-header">
-      <div>
-        <h1>Creator Publishing Workspace</h1>
-        <div class="muted">
-          Plan multi-channel documentary episodes, validate MP4 specs, build captions, and publish via TikTok Content Posting API.
-        </div>
-      </div>
+    <section class="hero">
+      <div class="eyebrow">Creator Publishing Suite &middot; TikTok Content Posting API Ready</div>
+      <h1>Prepare, Validate, and Publish Video Episodes Across Every Channel</h1>
+      <p>
+        <strong>Social Pipeline Automation</strong> helps documentary and educational video creators turn structured publishing kits into compliant, ready-to-publish packages for <strong>TikTok</strong>, <strong>YouTube</strong>, and <strong>Facebook</strong>—with local browser media validation, collision-free timezone scheduling, and strict TikTok Direct Post UX controls.
+      </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="composer.html">Open TikTok Direct Post Composer</a>
-        <a class="btn" href="validator.html">Open Media Spec Validator</a>
-      </div>
-    </div>
-
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Queued Episodes</div>
-        <div id="kpiEpisodes" class="kpi-value">0</div>
-        <div class="muted">Stored locally in workspace</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Supported Channels</div>
-        <div class="kpi-value">TikTok &middot; YT &middot; FB</div>
-        <div class="muted">Long-form + staggered Short/Reel</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Caption Length</div>
-        <div id="kpiCaptionLen" class="kpi-value">0 / 2200</div>
-        <div class="muted">TikTok Direct Post title limit</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Next Computed Slot</div>
-        <div id="kpiNextSlot" class="kpi-value">--</div>
-        <div id="kpiNextTz" class="muted">Select timezone below</div>
+        <a class="btn btn-primary" href="#studio-workspace">Open Interactive Studio</a>
+        <a class="btn" href="composer.html">Launch TikTok Composer</a>
+        <a class="btn" href="validator.html">Validate Video Specs</a>
+        <a class="btn" href="docs.html">Read API &amp; Setup Docs</a>
       </div>
     </section>
 
+    <section class="kpi-grid" aria-label="Workspace overview metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Queued Episodes</div>
+        <div id="kpiEpisodes" class="kpi-value">0</div>
+        <div class="muted">Saved locally in your browser</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Supported Platforms</div>
+        <div class="kpi-value">TikTok &middot; YT &middot; FB</div>
+        <div class="muted">16:9 Long-form + 9:16 Short/Reel</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Caption Length</div>
+        <div id="kpiCaptionLen" class="kpi-value">0 / 2200</div>
+        <div class="muted">TikTok Direct Post caption ceiling</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Next Release Window</div>
+        <div id="kpiNextSlot" class="kpi-value">--</div>
+        <div id="kpiNextTz" class="muted">Staggered Long &amp; Short schedule</div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Built for Real Creator Workflows</h2>
+        <div class="muted">Every tool runs transparently with explicit creator oversight and zero password storage.</div>
+      </div>
+    </div>
+
+    <section class="grid-3">
+      <div class="card">
+        <div class="feature-icon">01</div>
+        <h3>TikTok Direct Post Compliance</h3>
+        <p class="muted" style="margin:0;">
+          Queries live <code>/v2/post/publish/creator_info/query/</code> capabilities, starts privacy blank with no preset default, defaults Comment/Duet/Stitch unchecked, and enforces Branded Content and Music Usage confirmations.
+        </p>
+      </div>
+      <div class="card">
+        <div class="feature-icon">02</div>
+        <h3>Client-Side MP4 Pre-Flight</h3>
+        <p class="muted" style="margin:0;">
+          Inspect resolution, aspect ratio, duration, file size, and TikTok <code>FILE_UPLOAD</code> byte-range chunking directly inside your browser. Local video files never touch third-party intermediary servers.
+        </p>
+      </div>
+      <div class="card">
+        <div class="feature-icon">03</div>
+        <h3>Publishing Kit Formatter</h3>
+        <p class="muted" style="margin:0;">
+          Paste Markdown publishing kits to extract clean titles, chapters, hashtags, and engagement comments—automatically stripping markdown artifacts and formatting tailored captions for TikTok, YouTube, and Facebook.
+        </p>
+      </div>
+      <div class="card">
+        <div class="feature-icon">04</div>
+        <h3>Collision-Free Multi-Timezone Queue</h3>
+        <p class="muted" style="margin:0;">
+          Plan staggered Long-form and Short-form release windows across multiple regional timezones (e.g., <code>America/New_York</code>, <code>Asia/Phnom_Penh</code>, <code>Europe/London</code>, <code>UTC</code>) without double-booking slots.
+        </p>
+      </div>
+      <div class="card">
+        <div class="feature-icon">05</div>
+        <h3>OAuth 2.0 + PKCE (S256) Security</h3>
+        <p class="muted" style="margin:0;">
+          Integrates exclusively through official platform OAuth flows (TikTok Login Kit, YouTube Data API v3, Meta Graph API). Revoke access anytime inside TikTok app settings.
+        </p>
+      </div>
+      <div class="card">
+        <div class="feature-icon">06</div>
+        <h3>Portable JSON Export</h3>
+        <p class="muted" style="margin:0;">
+          Export validated publishing queues, compliance checklists, and TikTok Direct Post JSON payloads anytime—no account lock-in and no third-party ad tracking.
+        </p>
+      </div>
+    </section>
+
+    <div id="studio-workspace" class="section-head">
+      <div>
+        <h2>Interactive Creator Publishing Studio</h2>
+        <div class="muted">Plan episodes, format publishing kits, inspect local MP4 files, and send captions directly to the TikTok Composer.</div>
+      </div>
+      <div class="btn-row">
+        <button id="loadSampleKitBtn" type="button" class="btn">Load Sample Publishing Kit</button>
+        <a class="btn btn-primary" href="composer.html">Open TikTok Composer &rarr;</a>
+      </div>
+    </div>
+
     <section class="grid-2">
       <div class="card">
-        <h2>1. Episode Planner &amp; Caption Builder</h2>
+        <h3>1. Episode Planner &amp; Publishing Kit Formatter</h3>
+
         <div class="field">
-          <label class="field-label" for="epBrand">Channel Workspace</label>
+          <label class="field-label" for="epBrand">Workspace Preset &amp; Timezone</label>
           <select id="epBrand">
-            <option value="Parallax Files|America/New_York|14:00|4|#ParallaxFiles #VideoEssay #Documentary">Parallax Files (English · America/New_York)</option>
-            <option value="Khmer Dossier|Asia/Phnom_Penh|18:00|3|#KhmerDossier #Khmer #DocumentaryKH">Khmer Dossier (Khmer · Asia/Phnom_Penh)</option>
-            <option value="The Blindspot|America/New_York|12:00|4|#TheBlindspot #VideoEssay #HiddenHistory">The Blindspot (English · America/New_York)</option>
-            <option value="Custom Channel|UTC|15:00|3|#Documentary #Explainer">Custom Channel (UTC)</option>
+            <option value="Science &amp; Engineering Channel|America/New_York|14:00|4|#Engineering #Science #Documentary">Science &amp; Engineering (America/New_York · +4h Short)</option>
+            <option value="Asia-Pacific Documentary|Asia/Phnom_Penh|18:00|3|#Documentary #History #Science">Asia-Pacific Documentary (Asia/Phnom_Penh · +3h Short)</option>
+            <option value="European Explainer Channel|Europe/London|17:00|3|#Explainer #VideoEssay #Economics">European Explainer (Europe/London · +3h Short)</option>
+            <option value="Global Creator Channel|UTC|15:00|4|#VideoEssay #Explainer #Creator">Global Creator Channel (UTC · +4h Short)</option>
           </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="kitRawInput">
+            Optional: Paste Markdown Publishing Kit (Auto-Extract Title, Hook &amp; Hashtags)
+          </label>
+          <textarea id="kitRawInput" style="min-height:86px;" placeholder="Paste Markdown with **Primary Title:**, description, and #hashtags, then click Parse Kit..."></textarea>
+          <div class="btn-row" style="margin-top:8px;">
+            <button id="parseKitBtn" type="button" class="btn">Parse Publishing Kit</button>
+          </div>
         </div>
 
         <div class="field">
           <label class="field-label" for="epTitle">
             Episode Title <span id="titleCounter" class="muted">(0 / 100)</span>
           </label>
-          <input id="epTitle" type="text" maxlength="100" placeholder="e.g. Why Modern Science Needs 100-Year-Old Sunken Warships" />
+          <input id="epTitle" type="text" maxlength="100" placeholder="e.g. Why Modern Physics Still Relies on 100-Year-Old Steel" />
         </div>
 
         <div class="field">
-          <label class="field-label" for="epPillar">Content Pillar</label>
+          <label class="field-label" for="epPillar">Editorial Category</label>
           <select id="epPillar">
-            <option value="Mind-Bending Engineering">Mind-Bending Engineering</option>
-            <option value="Hidden History">Hidden History</option>
-            <option value="Unexplained Science">Unexplained Science</option>
-            <option value="Covert Economics">Covert Economics</option>
+            <option value="Engineering &amp; Infrastructure">Engineering &amp; Infrastructure</option>
+            <option value="History &amp; Geopolitics">History &amp; Geopolitics</option>
+            <option value="Science &amp; Technology">Science &amp; Technology</option>
+            <option value="Economics &amp; Supply Chains">Economics &amp; Supply Chains</option>
           </select>
         </div>
 
         <div class="field">
-          <label class="field-label" for="epHook">TikTok Caption &amp; Description</label>
-          <textarea id="epHook" maxlength="2200" placeholder="Write your episode hook, summary, and call to action..."></textarea>
+          <label class="field-label" for="epHook">TikTok Caption &amp; Hashtags</label>
+          <textarea id="epHook" maxlength="2200" placeholder="Write your concise opening hook, summary, and topic hashtags..."></textarea>
           <div class="chip-row" aria-label="Hashtag presets">
             <button type="button" class="chip" data-tag="#Engineering">+ #Engineering</button>
-            <button type="button" class="chip" data-tag="#HiddenHistory">+ #HiddenHistory</button>
+            <button type="button" class="chip" data-tag="#History">+ #History</button>
             <button type="button" class="chip" data-tag="#Science">+ #Science</button>
             <button type="button" class="chip" data-tag="#Economics">+ #Economics</button>
             <button type="button" class="chip" data-tag="#VideoEssay">+ #VideoEssay</button>
@@ -107,29 +184,29 @@
           </div>
         </div>
 
-        <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="field grid-2-even" style="gap:12px;">
           <div>
-            <label class="field-label" for="epDate">Target Publish Date</label>
+            <label class="field-label" for="epDate">Target Release Date</label>
             <input id="epDate" type="text" placeholder="YYYY-MM-DD" />
           </div>
           <div>
-            <label class="field-label" for="epLongTime">Long Slot Time (24h)</label>
+            <label class="field-label" for="epLongTime">Long Video Time (24h)</label>
             <input id="epLongTime" type="text" value="14:00" placeholder="HH:MM" />
           </div>
         </div>
 
         <div class="btn-row">
           <button id="addQueueBtn" type="button" class="btn btn-primary">Add Episode to Queue</button>
-          <button id="sendComposerBtn" type="button" class="btn">Send Caption to TikTok Composer</button>
+          <button id="sendComposerBtn" type="button" class="btn">Open in TikTok Composer</button>
           <button id="copyCaptionBtn" type="button" class="btn">Copy Caption</button>
         </div>
         <div id="builderMsg" class="alert alert-ok" style="display:none;margin-top:12px;"></div>
       </div>
 
       <div class="card">
-        <h2>2. Instant MP4 Pre-Flight Inspector</h2>
+        <h3>2. Local MP4 / MOV Pre-Flight Inspector</h3>
         <p class="muted" style="margin-top:0;">
-          Inspect any local MP4 or MOV file directly in your browser before uploading to TikTok. Files stay 100% on your device.
+          Select any local MP4 or MOV clip to inspect dimensions, duration, bitrate estimate, and TikTok chunking locally in your browser.
         </p>
 
         <div class="field">
@@ -138,14 +215,14 @@
         </div>
 
         <div class="field">
-          <video id="quickPreview" class="preview-player" style="max-height:250px;" controls playsinline></video>
+          <video id="quickPreview" class="preview-player" style="max-height:240px;" controls playsinline></video>
         </div>
 
         <div id="specSummary">
-          <div class="spec-row"><span>Resolution &amp; Aspect</span><strong id="specRes">No file loaded</strong></div>
-          <div class="spec-row"><span>Duration (TikTok max 600s–3600s)</span><strong id="specDur">--</strong></div>
+          <div class="spec-row"><span>Resolution &amp; Orientation</span><strong id="specRes">No file loaded</strong></div>
+          <div class="spec-row"><span>Duration (TikTok 3s–3600s)</span><strong id="specDur">--</strong></div>
           <div class="spec-row"><span>File Size &amp; Upload Chunks</span><strong id="specSize">--</strong></div>
-          <div class="spec-row"><span>Direct Post Readiness</span><strong id="specReady">--</strong></div>
+          <div class="spec-row"><span>TikTok Direct Post Check</span><strong id="specReady">--</strong></div>
         </div>
 
         <div style="margin-top:12px;">
@@ -157,8 +234,8 @@
     <section class="card">
       <div class="workspace-header" style="margin-bottom:12px;">
         <div>
-          <h2 style="margin:0;">3. Scheduled Publishing Queue</h2>
-          <div class="muted">Collision-free daily episode queue with staggered Long &amp; Short release times.</div>
+          <h3 style="margin:0;">3. Multi-Channel Release Schedule Queue</h3>
+          <div class="muted">Track upcoming Long-form and staggered Short/Reel release slots and transfer captions straight into the TikTok Composer.</div>
         </div>
         <div class="btn-row">
           <button id="exportJsonBtn" type="button" class="btn">Export Queue JSON</button>
@@ -170,8 +247,8 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Channel</th>
-              <th>Episode &amp; Pillar</th>
+              <th>Channel Preset</th>
+              <th>Episode &amp; Caption Preview</th>
               <th>Long Slot</th>
               <th>Short Slot</th>
               <th>Actions</th>
@@ -181,14 +258,117 @@
         </table>
       </div>
     </section>
+
+    <div class="section-head">
+      <div>
+        <h2>How Publishing with Social Pipeline Automation Works</h2>
+        <div class="muted">A four-stage workflow designed around official OAuth 2.0 APIs and creator consent.</div>
+      </div>
+    </div>
+
+    <section class="grid-2-even">
+      <div class="card">
+        <span class="step-badge">Step 1</span>
+        <h3>Prepare &amp; Validate Assets Locally</h3>
+        <p class="muted" style="margin:0;">
+          Format titles, hooks, chapters, and hashtags in the Studio Workspace and verify video resolution, duration, and upload chunk sizes locally in the Spec Validator before touching any API quota.
+        </p>
+      </div>
+      <div class="card">
+        <span class="step-badge">Step 2</span>
+        <h3>Authorize via TikTok Login Kit (PKCE)</h3>
+        <p class="muted" style="margin:0;">
+          Connect your creator account using official TikTok OAuth 2.0 with PKCE <code>S256</code> requesting only <code>user.info.basic</code>, <code>video.upload</code>, and <code>video.publish</code>. No account passwords are ever handled.
+        </p>
+      </div>
+      <div class="card">
+        <span class="step-badge">Step 3</span>
+        <h3>Review Live Limits &amp; Explicit Disclosures</h3>
+        <p class="muted" style="margin:0;">
+          Before submission, the TikTok Composer fetches live limits from <code>/v2/post/publish/creator_info/query/</code>, enforces manual privacy selection, respects disabled Comment/Duet/Stitch settings, and applies Branded Content and Music Usage confirmations.
+        </p>
+      </div>
+      <div class="card">
+        <span class="step-badge">Step 4</span>
+        <h3>Upload &amp; Monitor Publishing Status</h3>
+        <p class="muted" style="margin:0;">
+          Videos stream directly from the creator's desktop companion via TikTok's chunked <code>FILE_UPLOAD</code> endpoint while status polling tracks processing through <code>PUBLISH_COMPLETE</code>.
+        </p>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Frequently Asked Questions</h2>
+        <div class="muted">Answers about privacy, TikTok compliance, and how Social Pipeline Automation operates.</div>
+      </div>
+      <a class="btn" href="about.html">More About &amp; Support</a>
+    </div>
+
+    <section>
+      <details class="faq-item">
+        <summary>Who operates Social Pipeline Automation?</summary>
+        <p>
+          Social Pipeline Automation is owned, developed, and operated by <strong>Sean Sopheak Rida</strong> in Phnom Penh, Cambodia. Support and privacy inquiries are answered directly at <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>.
+        </p>
+      </details>
+      <details class="faq-item">
+        <summary>Does Social Pipeline Automation store my video files on remote servers?</summary>
+        <p>
+          No. Browser-based video inspection runs 100% client-side inside your browser memory, and desktop-connected uploads transfer directly from your machine to TikTok's official Content Posting API upload endpoint over HTTPS.
+        </p>
+      </details>
+      <details class="faq-item">
+        <summary>How does the TikTok Composer follow TikTok Content Sharing Guidelines?</summary>
+        <p>
+          The <a href="composer.html">TikTok Composer</a> displays live creator identity and duration limits, starts with no pre-selected privacy default, keeps Comment/Duet/Stitch unchecked by default (and disabled whenever turned off in TikTok settings), blocks Private visibility for Branded Content, and requires affirmative Music Usage Confirmation before publishing.
+        </p>
+      </details>
+      <details class="faq-item">
+        <summary>How can I revoke access or delete my data?</summary>
+        <p>
+          You can disconnect Social Pipeline Automation anytime inside TikTok (<strong>Settings and privacy &rarr; Security and permissions &rarr; Apps and services permissions &rarr; Remove access</strong>) or email <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a> for full deletion within 7 business days. See our <a href="privacy.html">Privacy Policy</a> for complete details.
+        </p>
+      </details>
+    </section>
   </main>
 
   <footer class="site-footer">
-    Social Pipeline Automation &middot; Operated by ridaesoftix &middot;
-    <a href="docs.html">Documentation</a> &middot;
-    <a href="terms.html">Terms of Service</a> &middot;
-    <a href="privacy.html">Privacy Policy</a> &middot;
-    Contact: <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Social Pipeline Automation</h4>
+        <p class="muted" style="margin:0;">
+          Multi-platform video creator publishing studio and TikTok Content Posting API compliance toolkit operated by Sean Sopheak Rida.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="index.html">Home &amp; Studio Workspace</a></li>
+          <li><a href="composer.html">TikTok Direct Post Composer</a></li>
+          <li><a href="validator.html">Media Spec Validator</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="docs.html">Documentation &amp; API Guide</a></li>
+          <li><a href="about.html">About, FAQ &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Contact</h4>
+        <ul>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Sean Sopheak Rida &middot; Social Pipeline Automation</span>
+      <span><a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a></span>
+    </div>
   </footer>
 
   <script>
@@ -198,25 +378,36 @@
     const DEFAULT_QUEUE = [
       {
         id: "sample-1",
-        channel: "Parallax Files",
+        channel: "Science & Engineering Channel",
         timezone: "America/New_York",
-        title: "The MSG Company Behind Every Modern AI Chip",
-        pillar: "Covert Economics",
-        caption: "How a century-old seasoning manufacturer came to produce the microscopic insulating film inside nearly every advanced AI processor. #ParallaxFiles #CovertEconomics #Semiconductors #VideoEssay",
-        longSlot: "2026-12-17 14:00 (America/New_York)",
-        shortSlot: "2026-12-17 18:00 (America/New_York)"
+        title: "How One Insulating Film Powers Nearly Every Modern AI Processor",
+        pillar: "Economics & Supply Chains",
+        caption: "Beneath modern data-center GPUs sits a microscopic build-up film with a century-old origin in food chemistry. Explore the supply chain bottleneck shaping next-gen hardware. #Engineering #Semiconductors #VideoEssay #Documentary",
+        longSlot: "2026-12-18 14:00 (America/New_York)",
+        shortSlot: "2026-12-18 18:00 (America/New_York)"
       },
       {
         id: "sample-2",
-        channel: "Khmer Dossier",
+        channel: "Asia-Pacific Documentary",
         timezone: "Asia/Phnom_Penh",
-        title: "Why Modern Science Needs 100-Year-Old Sunken Warships",
-        pillar: "Unexplained Science",
-        caption: "Every ton of steel forged after 1945 carries trace atmospheric radiation—making sunken pre-war hulls priceless for modern physics. #KhmerDossier #Science #History #LowBackgroundSteel",
-        longSlot: "2026-12-18 18:00 (Asia/Phnom_Penh)",
-        shortSlot: "2026-12-18 21:00 (Asia/Phnom_Penh)"
+        title: "Why Precision Physics Labs Still Rely on Pre-1945 Steel",
+        pillar: "Science & Technology",
+        caption: "Every ton of steel forged after 1945 carries trace background radiation, making century-old maritime steel irreplaceable for sensitive particle detectors. #Science #History #Physics #Documentary",
+        longSlot: "2026-12-19 18:00 (Asia/Phnom_Penh)",
+        shortSlot: "2026-12-19 21:00 (Asia/Phnom_Penh)"
       }
     ];
+
+    const SAMPLE_KIT_MD = [
+      "# Video Publishing Kit",
+      "**Primary Title:** Why Engineers Are Drilling Into a 900C Magma Chamber",
+      "",
+      "## Description",
+      "In 2009, geothermal engineers accidentally pierced a molten rhyolite pocket two kilometers underground and uncovered a new frontier for supercritical clean energy.",
+      "",
+      "## Hashtags",
+      "#Engineering #Geothermal #Science #Energy #Documentary"
+    ].join("\n");
 
     function loadQueue() {
       try {
@@ -276,6 +467,43 @@
         .replace(/"/g, "&quot;");
     }
 
+    function parseMarkdownKit(rawText) {
+      const lines = (rawText || "").split(/\r?\n/);
+      let title = "";
+      let descLines = [];
+      let inDesc = false;
+      const tags = [];
+
+      for (const ln of lines) {
+        const s = ln.trim();
+        if (!s || s.startsWith("```")) continue;
+        const tm = s.match(/^(?:[-*]\s*)?\*{0,2}(?:Primary\s+Title|Title)\*{0,2}\s*:\s*(.+)$/i);
+        if (tm && !title) {
+          title = tm[1].replace(/[`*]/g, "").replace(/\s*\(\d+\s*chars?\)\s*$/i, "").trim();
+          continue;
+        }
+        if (/^#{1,4}\s*Description/i.test(s)) {
+          inDesc = true;
+          continue;
+        }
+        if (/^#{1,4}\s*/.test(s)) {
+          inDesc = false;
+        }
+        const foundTags = s.match(/#[A-Za-z0-9_\u1780-\u17FF]+/g) || [];
+        for (const t of foundTags) {
+          if (!/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t) && !tags.includes(t)) {
+            tags.push(t);
+          }
+        }
+        if (inDesc && !s.startsWith("#")) {
+          descLines.push(s.replace(/\*\*/g, ""));
+        }
+      }
+      const hook = descLines.join(" ").trim();
+      const caption = [hook || title, tags.slice(0, 5).join(" ")].filter(Boolean).join("\n\n");
+      return { title: title.slice(0, 100), caption: caption.slice(0, 2200) };
+    }
+
     function renderQueue() {
       $("kpiEpisodes").textContent = String(queue.length);
       const tbody = $("queueBody");
@@ -288,7 +516,7 @@
           <td><strong>${escapeHtml(item.channel)}</strong></td>
           <td>
             <div><strong>${escapeHtml(item.title)}</strong></div>
-            <div class="muted">${escapeHtml(item.pillar)} &middot; ${escapeHtml((item.caption || "").slice(0, 90))}${(item.caption || "").length > 90 ? "..." : ""}</div>
+            <div class="muted">${escapeHtml(item.pillar)} &middot; ${escapeHtml((item.caption || "").slice(0, 92))}${(item.caption || "").length > 92 ? "..." : ""}</div>
           </td>
           <td>${escapeHtml(item.longSlot)}</td>
           <td>${escapeHtml(item.shortSlot)}</td>
@@ -309,6 +537,27 @@
         });
       });
     }
+
+    $("loadSampleKitBtn").addEventListener("click", () => {
+      $("kitRawInput").value = SAMPLE_KIT_MD;
+      const parsed = parseMarkdownKit(SAMPLE_KIT_MD);
+      $("epTitle").value = parsed.title;
+      $("epHook").value = parsed.caption;
+      updateCounters();
+      flashMessage("Loaded and parsed sample Publishing Kit into the planner.");
+    });
+
+    $("parseKitBtn").addEventListener("click", () => {
+      const parsed = parseMarkdownKit($("kitRawInput").value);
+      if (!parsed.title && !parsed.caption) {
+        flashMessage("Paste Markdown kit text with a Title or Description first.");
+        return;
+      }
+      if (parsed.title) $("epTitle").value = parsed.title;
+      if (parsed.caption) $("epHook").value = parsed.caption;
+      updateCounters();
+      flashMessage("Extracted clean title, description, and hashtags from Markdown kit.");
+    });
 
     $("epBrand").addEventListener("change", () => {
       const { defaultTime } = parseBrandSelection();
@@ -352,7 +601,7 @@
       });
       saveQueue(queue);
       renderQueue();
-      flashMessage(`Added "${title}" to the publishing queue.`);
+      flashMessage(`Added "${title}" to the release schedule queue.`);
     });
 
     $("sendComposerBtn").addEventListener("click", () => {

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TikTok Direct Post Composer — Social Pipeline Automation</title>
+  <meta name="description" content="TikTok Content Posting API Direct Post composer with live creator capability checks, explicit privacy and interaction controls, commercial content disclosure validation, and JSON payload export." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="shortcut icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -17,10 +18,11 @@
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a href="index.html">Workspace</a>
+        <a href="index.html">Home &amp; Studio</a>
         <a class="active" href="composer.html">TikTok Composer</a>
         <a href="validator.html">Spec Validator</a>
-        <a href="docs.html">Docs &amp; API</a>
+        <a href="docs.html">Documentation</a>
+        <a href="about.html">About &amp; Support</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>
       </nav>
@@ -28,8 +30,18 @@
   </header>
 
   <main class="container">
+    <div class="workspace-header">
+      <div>
+        <h1>TikTok Direct Post Composer</h1>
+        <div class="muted">
+          Prepare TikTok Content Posting API uploads with explicit privacy visibility, interaction permissions, commercial disclosures, and Music Usage confirmation.
+        </div>
+      </div>
+      <a class="btn" href="docs.html#desktop-oauth">Desktop OAuth Setup Guide</a>
+    </div>
+
     <div id="modeBanner" class="alert alert-info">
-      Checking local bridge connection...
+      Initializing TikTok Composer workspace...
     </div>
 
     <section class="card">
@@ -39,24 +51,26 @@
             id="creatorAvatar"
             class="creator-avatar"
             alt="TikTok creator avatar"
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231c2331'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='%2398a4b8' font-family='sans-serif' font-size='22'%3ETT%3C/text%3E%3C/svg%3E"
+            src="assets/app-icon.png"
           />
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong id="creatorNickname">Loading creator info...</strong>
+              <strong id="creatorNickname">Loading creator profile...</strong>
               <span id="creatorUsername" class="muted"></span>
-              <span id="modePill" class="pill">Checking</span>
+              <span id="modePill" class="pill info">Web Studio</span>
             </div>
             <div id="creatorLimits" class="muted">Max duration: -- &middot; Privacy options: --</div>
           </div>
         </div>
 
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <select id="brandSelect" aria-label="Select brand" style="width:auto;min-width:190px;">
-            <option value="khmer-dossier">khmer-dossier (@simplyrida)</option>
+          <select id="brandSelect" aria-label="Select creator profile" style="width:auto;min-width:220px;">
+            <option value="standard">Standard Creator (All Interactions On · 600s)</option>
+            <option value="restricted">Creator with Duet &amp; Stitch Disabled (600s)</option>
+            <option value="short_limit">Short-Form Creator Limit (60s Max)</option>
           </select>
           <button id="refreshCreatorBtn" type="button" class="btn">Refresh Creator Info</button>
-          <a id="oauthConnectBtn" href="#" class="btn btn-primary">Authorize TikTok</a>
+          <a id="oauthConnectBtn" href="docs.html#desktop-oauth" class="btn btn-primary">Connect TikTok Account</a>
         </div>
       </div>
     </section>
@@ -69,9 +83,9 @@
         <h2>1. Video &amp; Caption</h2>
 
         <div class="field">
-          <label class="field-label" for="videoFileInput">Select MP4 Video File</label>
+          <label class="field-label" for="videoFileInput">Select MP4 / MOV Video File</label>
           <input id="videoFileInput" type="file" accept="video/mp4,video/quicktime,video/*" />
-          <div id="videoMetaText" class="muted" style="margin-top:6px;">No video selected yet.</div>
+          <div id="videoMetaText" class="muted" style="margin-top:6px;">No video selected yet. Files are inspected locally inside your browser.</div>
         </div>
 
         <div id="videoDurationError" class="alert alert-danger" style="display:none;"></div>
@@ -95,7 +109,7 @@
           <label class="field-label" for="coverTimestampInput">Cover Frame Timestamp (ms)</label>
           <input id="coverTimestampInput" type="number" min="0" step="100" value="0" />
           <div class="muted" style="margin-top:4px;">
-            <code>0</code> uses the spliced cover frame at the start of the video.
+            <code>0</code> selects the opening frame (or spliced cover frame) as the TikTok thumbnail.
           </div>
         </div>
       </section>
@@ -133,8 +147,8 @@
           <label class="check-row" style="margin-bottom:0;">
             <input id="commercialToggle" type="checkbox" />
             <span>
-              <strong>Disclose video content</strong>
-              <div class="muted">Turn on if this content promotes yourself, a brand, product, or service.</div>
+              <strong>Disclose commercial content</strong><br />
+              <small class="muted">Turn on if this video promotes yourself, a brand, product, or service.</small>
             </span>
           </label>
 
@@ -142,22 +156,25 @@
             <label class="check-row">
               <input id="yourBrandCheck" type="checkbox" />
               <span>
-                <strong>Your brand</strong> — Promoting yourself or your own business
-                <div id="yourBrandNotice" class="muted" style="display:none;color:#93c5fd;">
-                  Your photo/video will be labeled as "Promotional content".
-                </div>
+                <strong>Your brand</strong><br />
+                <small class="muted">You are promoting yourself or your own business.</small>
               </span>
             </label>
-            <label class="check-row" style="margin-bottom:4px;">
+            <div id="yourBrandNotice" class="alert alert-info" style="display:none;">
+              Your photo/video will be labeled as <strong>Promotional content</strong>.
+            </div>
+
+            <label class="check-row">
               <input id="brandedContentCheck" type="checkbox" />
               <span>
-                <strong>Branded content</strong> — Promoting another brand or third party (paid partnership)
-                <div id="brandedContentNotice" class="muted" style="display:none;color:#fde68a;">
-                  Your photo/video will be labeled as "Paid partnership". Branded content cannot be Private.
-                </div>
+                <strong>Branded content</strong><br />
+                <small class="muted">You are promoting another brand or a third party in exchange for payment or incentives.</small>
               </span>
             </label>
-            <div id="commercialError" class="muted" style="color:#fca5a5;display:none;">
+            <div id="brandedContentNotice" class="alert alert-info" style="display:none;">
+              Your photo/video will be labeled as <strong>Paid partnership</strong>.
+            </div>
+            <div id="commercialError" class="alert alert-danger" style="display:none;">
               You need to indicate if your content promotes yourself, a third party, or both.
             </div>
           </div>
@@ -166,11 +183,14 @@
         <div class="field">
           <label class="check-row">
             <input id="aigcCheck" type="checkbox" />
-            <span><strong>AI-generated content</strong> — Label content as created or edited with AI</span>
+            <span>
+              <strong>AI-generated content label</strong><br />
+              <small class="muted">Enable if the video contains realistic AI-generated visuals or audio.</small>
+            </span>
           </label>
         </div>
 
-        <div class="toggle-box" style="background:rgba(254,44,85,0.06);border-color:rgba(254,44,85,0.35);">
+        <div class="toggle-box">
           <label class="check-row" style="margin-bottom:0;">
             <input id="consentCheck" type="checkbox" />
             <span id="declarationText">
@@ -182,17 +202,63 @@
 
         <div id="publishHints" class="muted" style="margin-bottom:12px;"></div>
 
-        <button id="submitPostBtn" type="submit" class="btn btn-primary" style="width:100%;" disabled>
-          Post to TikTok
-        </button>
+        <div class="btn-row">
+          <button id="submitPostBtn" type="submit" class="btn btn-primary" style="flex:1;" disabled>
+            Validate &amp; Export Publish Package
+          </button>
+          <button id="copyPayloadBtn" type="button" class="btn">Copy API Payload</button>
+        </div>
       </section>
     </form>
+
+    <section class="card">
+      <div class="workspace-header" style="margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0;">3. Live TikTok Content Posting API Payload</h2>
+          <div class="muted">Real-time <code>POST /v2/post/publish/video/init/</code> request body synchronized with your creator controls above.</div>
+        </div>
+        <button id="downloadPayloadBtn" type="button" class="btn">Download JSON Package</button>
+      </div>
+      <pre id="payloadPreview" class="code-block">{}</pre>
+    </section>
   </main>
 
   <footer class="site-footer">
-    Social Pipeline Automation &middot;
-    <a href="terms.html">Terms of Service</a> &middot;
-    <a href="privacy.html">Privacy Policy</a>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Social Pipeline Automation</h4>
+        <p class="muted" style="margin:0;">
+          Multi-platform video creator publishing studio and TikTok Content Posting API compliance toolkit operated by Sean Sopheak Rida.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="index.html">Home &amp; Studio Workspace</a></li>
+          <li><a href="composer.html">TikTok Direct Post Composer</a></li>
+          <li><a href="validator.html">Media Spec Validator</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="docs.html">Documentation &amp; API Guide</a></li>
+          <li><a href="about.html">About, FAQ &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Contact</h4>
+        <ul>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Sean Sopheak Rida &middot; Social Pipeline Automation</span>
+      <span><a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a></span>
+    </div>
   </footer>
 
   <script>
@@ -203,27 +269,78 @@
       SELF_ONLY: "Only me (Private)",
     };
 
-    const PREVIEW_CREATOR = {
-      preview: true,
-      creator_avatar_url: "",
-      creator_nickname: "SimplyRida (Preview Mode)",
-      creator_username: "simplyrida",
-      privacy_level_options: ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"],
-      comment_disabled: false,
-      duet_disabled: false,
-      stitch_disabled: false,
-      max_video_post_duration_sec: 600,
+    const WEB_CREATOR_PRESETS = {
+      standard: {
+        creator_avatar_url: "assets/app-icon.png",
+        creator_nickname: "Creator Workspace",
+        creator_username: "creator_studio",
+        privacy_level_options: ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"],
+        comment_disabled: false,
+        duet_disabled: false,
+        stitch_disabled: false,
+        max_video_post_duration_sec: 600,
+      },
+      restricted: {
+        creator_avatar_url: "assets/app-icon.png",
+        creator_nickname: "Restricted Interaction Account",
+        creator_username: "creator_restricted",
+        privacy_level_options: ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "SELF_ONLY"],
+        comment_disabled: false,
+        duet_disabled: true,
+        stitch_disabled: true,
+        max_video_post_duration_sec: 600,
+      },
+      short_limit: {
+        creator_avatar_url: "assets/app-icon.png",
+        creator_nickname: "Short-Form Account",
+        creator_username: "creator_shorts",
+        privacy_level_options: ["PUBLIC_TO_EVERYONE", "SELF_ONLY"],
+        comment_disabled: false,
+        duet_disabled: false,
+        stitch_disabled: false,
+        max_video_post_duration_sec: 60,
+      },
     };
 
     let state = {
       liveBridge: false,
-      creatorInfo: PREVIEW_CREATOR,
+      creatorInfo: WEB_CREATOR_PRESETS.standard,
       videoDurationSec: 0,
       videoFile: null,
       publishing: false,
     };
 
     const el = (id) => document.getElementById(id);
+
+    function buildApiPayload() {
+      const fileSize = state.videoFile ? state.videoFile.size : 0;
+      const chunkSize = fileSize > 0 ? (fileSize <= 64 * 1024 * 1024 ? fileSize : 10 * 1024 * 1024) : 0;
+      const totalChunks = chunkSize > 0 ? Math.max(1, Math.floor(fileSize / chunkSize)) : 0;
+      const commOn = el("commercialToggle").checked;
+      return {
+        post_info: {
+          title: el("captionInput").value.trim(),
+          privacy_level: el("privacySelect").value || null,
+          disable_comment: !el("allowComment").checked,
+          disable_duet: !el("allowDuet").checked,
+          disable_stitch: !el("allowStitch").checked,
+          video_cover_timestamp_ms: Number(el("coverTimestampInput").value || 0),
+          brand_organic_toggle: Boolean(commOn && el("yourBrandCheck").checked),
+          brand_content_toggle: Boolean(commOn && el("brandedContentCheck").checked),
+          is_aigc: Boolean(el("aigcCheck").checked),
+        },
+        source_info: {
+          source: "FILE_UPLOAD",
+          video_size: fileSize,
+          chunk_size: chunkSize,
+          total_chunk_count: totalChunks,
+        },
+      };
+    }
+
+    function updatePayloadPreview() {
+      el("payloadPreview").textContent = JSON.stringify(buildApiPayload(), null, 2);
+    }
 
     function renderCreatorInfo(info) {
       state.creatorInfo = info;
@@ -249,7 +366,6 @@
         select.value = currentVal;
       }
 
-      // Interaction toggles: unchecked by default, disabled if creator settings disable them
       const interactions = [
         ["allowComment", "commentRow", "commentNote", Boolean(info.comment_disabled)],
         ["allowDuet", "duetRow", "duetNote", Boolean(info.duet_disabled)],
@@ -300,7 +416,7 @@
 
     function validateForm() {
       const hints = [];
-      if (!state.videoFile) hints.push("choose an MP4 video");
+      if (!state.videoFile) hints.push("choose an MP4/MOV video");
       const maxDur = state.creatorInfo.max_video_post_duration_sec || 600;
       const durExceeded = state.videoDurationSec > maxDur;
       if (durExceeded) {
@@ -317,8 +433,11 @@
       }
       if (!el("consentCheck").checked) hints.push("confirm TikTok policy notice");
 
-      el("publishHints").textContent = hints.length ? `Required before posting: ${hints.join(" · ")}` : "All requirements satisfied. Ready to post.";
+      el("publishHints").textContent = hints.length
+        ? `Required before publishing: ${hints.join(" · ")}`
+        : "All TikTok Content Sharing UX requirements satisfied.";
       el("submitPostBtn").disabled = state.publishing || hints.length > 0;
+      updatePayloadPreview();
     }
 
     async function initBridge() {
@@ -333,13 +452,15 @@
       }
       try {
         const cfgResp = await fetch("/api/config");
-        if (!cfgResp.ok) throw new Error("not local bridge");
+        if (!cfgResp.ok) throw new Error("web studio mode");
         const cfg = await cfgResp.json();
         state.liveBridge = true;
-        el("modePill").textContent = "Live Bridge";
+        el("modePill").textContent = "Desktop Bridge Active";
         el("modePill").className = "pill live";
         el("modeBanner").className = "alert alert-ok";
-        el("modeBanner").textContent = "Connected to local Social Pipeline bridge (http://127.0.0.1:8765) — live /creator_info/query/ and Direct Post active.";
+        el("modeBanner").textContent = "Connected to Social Pipeline Desktop Bridge (http://127.0.0.1:8765) — live /v2/post/publish/creator_info/query/ and Direct Post active.";
+        el("submitPostBtn").textContent = "Post to TikTok";
+        el("oauthConnectBtn").textContent = "Authorize TikTok";
 
         const brandSel = el("brandSelect");
         brandSel.innerHTML = "";
@@ -356,16 +477,20 @@
         await fetchLiveCreatorInfo();
       } catch (_err) {
         state.liveBridge = false;
-        el("modePill").textContent = "Static Preview";
-        el("modePill").className = "pill preview";
-        el("modeBanner").className = "alert alert-warn";
-        el("modeBanner").textContent = "Static GitHub Pages preview mode. Start `python scripts/tiktok_composer_server.py` locally for live TikTok OAuth & Direct Post.";
-        el("oauthConnectBtn").style.display = "none";
-        renderCreatorInfo(PREVIEW_CREATOR);
+        el("modePill").textContent = "Web Studio";
+        el("modePill").className = "pill info";
+        el("modeBanner").className = "alert alert-info";
+        el("modeBanner").innerHTML =
+          `<strong>Web Studio Mode:</strong> Configure video specs, captions, privacy, interaction controls, and commercial disclosures to validate TikTok Content Posting API compliance and export your Direct Post package. For direct one-click TikTok OAuth uploads, pair with the <a href="docs.html#desktop-oauth">Desktop OAuth Companion</a>.`;
+        el("submitPostBtn").textContent = "Validate & Export Publish Package";
+        el("oauthConnectBtn").textContent = "Connect Desktop Bridge";
+        el("oauthConnectBtn").href = "docs.html#desktop-oauth";
+        renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
       }
     }
 
     function updateOAuthLink() {
+      if (!state.liveBridge) return;
       const brand = el("brandSelect").value;
       el("oauthConnectBtn").href = `/api/oauth/start?brand=${encodeURIComponent(brand)}`;
     }
@@ -383,8 +508,19 @@
       } catch (err) {
         el("errorBanner").style.display = "block";
         el("errorBanner").textContent = `Creator info check: ${err.message}. Click 'Authorize TikTok' with video.publish scope first.`;
-        renderCreatorInfo(PREVIEW_CREATOR);
+        renderCreatorInfo(WEB_CREATOR_PRESETS.standard);
       }
+    }
+
+    function downloadJsonPackage() {
+      const payload = buildApiPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tiktok-direct-post-package.json";
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     el("videoFileInput").addEventListener("change", (evt) => {
@@ -411,6 +547,12 @@
 
     el("captionInput").addEventListener("input", () => {
       el("captionCount").textContent = `(${el("captionInput").value.length} / 2200)`;
+      updatePayloadPreview();
+    });
+
+    ["coverTimestampInput", "allowComment", "allowDuet", "allowStitch", "aigcCheck"].forEach((id) => {
+      el(id).addEventListener("change", updatePayloadPreview);
+      el(id).addEventListener("input", updatePayloadPreview);
     });
 
     ["privacySelect", "consentCheck", "commercialToggle", "yourBrandCheck", "brandedContentCheck"].forEach((id) => {
@@ -421,22 +563,37 @@
     });
 
     el("brandSelect").addEventListener("change", () => {
-      updateOAuthLink();
-      if (state.liveBridge) fetchLiveCreatorInfo();
+      if (state.liveBridge) {
+        updateOAuthLink();
+        fetchLiveCreatorInfo();
+      } else {
+        renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
+      }
     });
 
     el("refreshCreatorBtn").addEventListener("click", () => {
       if (state.liveBridge) fetchLiveCreatorInfo();
-      else renderCreatorInfo(PREVIEW_CREATOR);
+      else renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
     });
+
+    el("copyPayloadBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(buildApiPayload(), null, 2));
+        el("statusBanner").style.display = "block";
+        el("statusBanner").textContent = "TikTok Direct Post API payload copied to clipboard.";
+      } catch (_e) {}
+    });
+
+    el("downloadPayloadBtn").addEventListener("click", downloadJsonPackage);
 
     el("composerForm").addEventListener("submit", async (evt) => {
       evt.preventDefault();
       el("errorBanner").style.display = "none";
       if (!state.liveBridge) {
+        downloadJsonPackage();
         el("statusBanner").style.display = "block";
         el("statusBanner").textContent =
-          "Preview validation passed! Run `python scripts/tiktok_composer_server.py` locally to submit live via TikTok Content Posting API.";
+          "Compliance validation passed! Downloaded verified TikTok Direct Post JSON package (connect the Desktop OAuth Bridge to upload directly to TikTok).";
         return;
       }
 
@@ -469,7 +626,6 @@
         el("statusBanner").textContent =
           `Your video has been uploaded to TikTok and is processing (publish_id: ${data.publish_id}). It may take a few minutes to appear on your profile.`;
 
-        // Poll status asynchronously to show live status transition
         const brand = el("brandSelect").value;
         for (let i = 0; i < 12; i++) {
           await new Promise((r) => setTimeout(r, 4000));

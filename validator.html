@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Media Spec &amp; UX Validator — Social Pipeline Automation</title>
+  <title>Media Spec &amp; Compliance Validator — Social Pipeline Automation</title>
+  <meta name="description" content="Validate local MP4 and MOV videos, captions, and hashtags against TikTok Content Posting API, YouTube, and Facebook publishing specifications directly inside your browser." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="shortcut icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -17,10 +18,11 @@
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a href="index.html">Workspace</a>
+        <a href="index.html">Home &amp; Studio</a>
         <a href="composer.html">TikTok Composer</a>
         <a class="active" href="validator.html">Spec Validator</a>
-        <a href="docs.html">Docs &amp; API</a>
+        <a href="docs.html">Documentation</a>
+        <a href="about.html">About &amp; Support</a>
         <a href="terms.html">Terms of Service</a>
         <a href="privacy.html">Privacy Policy</a>
       </nav>
@@ -30,12 +32,15 @@
   <main class="container">
     <div class="workspace-header">
       <div>
-        <h1>Cross-Platform Media Spec &amp; TikTok Compliance Validator</h1>
+        <h1>Cross-Platform Media Spec &amp; Compliance Validator</h1>
         <div class="muted">
-          Verify video files locally against TikTok Content Posting API, YouTube Shorts/Long, and Facebook Reels limits before publishing.
+          Inspect local video files and captions offline inside your browser against TikTok Content Posting API, YouTube, and Facebook limits before publishing.
         </div>
       </div>
-      <a class="btn btn-primary" href="composer.html">Go to TikTok Composer</a>
+      <div class="btn-row">
+        <button id="exportReportBtn" type="button" class="btn">Export Validation JSON</button>
+        <a class="btn btn-primary" href="composer.html">Open TikTok Composer</a>
+      </div>
     </div>
 
     <section class="grid-2">
@@ -48,20 +53,21 @@
         <div class="field">
           <video id="valPreview" class="preview-player" controls playsinline></video>
         </div>
-        <div id="valMeta" class="muted">No video loaded. All inspection runs offline inside your browser.</div>
+        <div id="valMeta" class="muted">No video loaded. All inspection runs locally inside your browser with zero remote upload.</div>
       </div>
 
       <div class="card">
         <h2>2. Platform Compatibility Matrix</h2>
         <div id="valChecks">
-          <div class="spec-row"><span>TikTok Direct Post (H.264 MP4, 3s–3600s, &ge;540p)</span><strong id="chkTikTok">--</strong></div>
-          <div class="spec-row"><span>YouTube Shorts (Vertical, &le;180s)</span><strong id="chkYtShort">--</strong></div>
+          <div class="spec-row"><span>TikTok Direct Post (MP4/MOV, 3s–3600s, &ge;540p)</span><strong id="chkTikTok">--</strong></div>
+          <div class="spec-row"><span>YouTube Shorts (Vertical 9:16, &le;180s)</span><strong id="chkYtShort">--</strong></div>
           <div class="spec-row"><span>YouTube Long-Form (16:9 HD / 4K)</span><strong id="chkYtLong">--</strong></div>
-          <div class="spec-row"><span>Facebook Reels (Vertical, 3s–90s)</span><strong id="chkFbReel">--</strong></div>
+          <div class="spec-row"><span>Facebook Reels (Vertical 9:16, 3s–90s)</span><strong id="chkFbReel">--</strong></div>
+          <div class="spec-row"><span>Estimated Video Bitrate</span><strong id="chkBitrate">--</strong></div>
           <div class="spec-row"><span>TikTok FILE_UPLOAD Chunk Strategy</span><strong id="chkChunks">--</strong></div>
         </div>
 
-        <h3 style="margin-top:22px;">TikTok UX Pre-Publish Checklist</h3>
+        <h3 style="margin-top:22px;">TikTok Content Sharing UX Checklist</h3>
         <label class="check-row"><input type="checkbox" checked disabled /><span>Queries live <code>/v2/post/publish/creator_info/query/</code> before posting</span></label>
         <label class="check-row"><input type="checkbox" checked disabled /><span>Privacy selector has no pre-selected default value</span></label>
         <label class="check-row"><input type="checkbox" checked disabled /><span>Comment, Duet, and Stitch controls default to unchecked</span></label>
@@ -69,19 +75,74 @@
         <label class="check-row"><input type="checkbox" checked disabled /><span>Explicit Music Usage &amp; Branded Content Policy confirmation required</span></label>
       </div>
     </section>
+
+    <section class="card">
+      <h2>3. Title, Caption &amp; Hashtag Linter</h2>
+      <p class="muted" style="margin-top:0;">
+        Check caption length limits across TikTok (2,200 chars), YouTube Titles (100 chars), and detect accidental markdown artifacts or hex color tokens before publishing.
+      </p>
+      <div class="grid-2-even">
+        <div class="field">
+          <label class="field-label" for="lintTitle">Video Title <span id="lintTitleCount" class="muted">(0 / 100)</span></label>
+          <input id="lintTitle" type="text" placeholder="Paste your video title to check character count & formatting..." />
+        </div>
+        <div class="field">
+          <label class="field-label" for="lintCaption">Caption &amp; Hashtags <span id="lintCapCount" class="muted">(0 / 2200)</span></label>
+          <textarea id="lintCaption" style="min-height:90px;" placeholder="Paste your TikTok or social caption to verify limits and hashtags..."></textarea>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:0;">
+        <div class="spec-row"><span>YouTube Title (&le;100 chars)</span><strong id="lintYtRes">--</strong></div>
+        <div class="spec-row"><span>TikTok Caption (&le;2200 chars)</span><strong id="lintTtRes">--</strong></div>
+        <div class="spec-row"><span>Clean Hashtags Detected</span><strong id="lintTagRes">0 tags</strong></div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    Social Pipeline Automation &middot;
-    <a href="index.html">Workspace</a> &middot;
-    <a href="terms.html">Terms of Service</a> &middot;
-    <a href="privacy.html">Privacy Policy</a>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Social Pipeline Automation</h4>
+        <p class="muted" style="margin:0;">
+          Multi-platform video creator publishing studio and TikTok Content Posting API compliance toolkit operated by Sean Sopheak Rida.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="index.html">Home &amp; Studio Workspace</a></li>
+          <li><a href="composer.html">TikTok Direct Post Composer</a></li>
+          <li><a href="validator.html">Media Spec Validator</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="docs.html">Documentation &amp; API Guide</a></li>
+          <li><a href="about.html">About, FAQ &amp; Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal &amp; Contact</h4>
+        <ul>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Sean Sopheak Rida &middot; Social Pipeline Automation</span>
+      <span><a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a></span>
+    </div>
   </footer>
 
   <script>
     const el = (id) => document.getElementById(id);
     const badge = (ok, labelOk, labelNo) =>
       ok ? `<span class="badge-pass">${labelOk}</span>` : `<span class="badge-warn">${labelNo}</span>`;
+
+    let lastReport = { inspected_at: null, video: null, text_lint: {} };
 
     el("valFile").addEventListener("change", (evt) => {
       const file = evt.target.files[0];
@@ -93,6 +154,7 @@
         const h = vid.videoHeight;
         const dur = Number(vid.duration || 0);
         const mb = file.size / (1024 * 1024);
+        const mbps = dur > 0 ? (file.size * 8) / (dur * 1000000) : 0;
         const isVertical = h > w;
         const isLandscape = w > h;
         const chunkBytes = file.size <= 64 * 1024 * 1024 ? file.size : 10 * 1024 * 1024;
@@ -103,8 +165,62 @@
         el("chkYtShort").innerHTML = badge(isVertical && dur <= 180, "PASS (Short)", isVertical ? "Exceeds 180s" : "Landscape (Long)");
         el("chkYtLong").innerHTML = badge(isLandscape && w >= 1280, "PASS (HD Long)", isLandscape ? "Below 720p" : "Vertical (Short)");
         el("chkFbReel").innerHTML = badge(isVertical && dur >= 3 && dur <= 90, "PASS (Reel)", isVertical ? "Exceeds 90s" : "Landscape Video");
+        el("chkBitrate").textContent = `${mbps.toFixed(2)} Mbps`;
         el("chkChunks").textContent = `${chunks} chunk${chunks === 1 ? "" : "s"} (${(chunkBytes / (1024 * 1024)).toFixed(1)} MB each)`;
+
+        lastReport.inspected_at = new Date().toISOString();
+        lastReport.video = {
+          filename: file.name,
+          width: w,
+          height: h,
+          duration_sec: Number(dur.toFixed(2)),
+          size_mb: Number(mb.toFixed(2)),
+          estimated_mbps: Number(mbps.toFixed(2)),
+          tiktok_chunks: chunks,
+          tiktok_pass: w >= 540 && h >= 540 && dur >= 3 && dur <= 3600,
+        };
       };
+    });
+
+    function runTextLint() {
+      const title = el("lintTitle").value.trim();
+      const cap = el("lintCaption").value.trim();
+      el("lintTitleCount").textContent = `(${title.length} / 100)`;
+      el("lintCapCount").textContent = `(${cap.length} / 2200)`;
+
+      const hasArtifacts = /[`]|(\(\d+\s*chars?\))/i.test(title);
+      el("lintYtRes").innerHTML = !title
+        ? "--"
+        : badge(title.length <= 100 && !hasArtifacts, "PASS", hasArtifacts ? "Remove markdown/(chars)" : "Exceeds 100 chars");
+
+      el("lintTtRes").innerHTML = !cap
+        ? "--"
+        : badge(cap.length <= 2200, "PASS", "Exceeds 2200 chars");
+
+      const allTags = (cap.match(/#[A-Za-z0-9_\u1780-\u17FF]+/g) || []).filter(
+        (t) => !/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t)
+      );
+      const uniqueTags = Array.from(new Set(allTags));
+      el("lintTagRes").textContent = `${uniqueTags.length} tag${uniqueTags.length === 1 ? "" : "s"}`;
+      lastReport.text_lint = {
+        title_length: title.length,
+        caption_length: cap.length,
+        hashtags: uniqueTags,
+      };
+    }
+
+    el("lintTitle").addEventListener("input", runTextLint);
+    el("lintCaption").addEventListener("input", runTextLint);
+
+    el("exportReportBtn").addEventListener("click", () => {
+      lastReport.inspected_at = new Date().toISOString();
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "social-pipeline-validation-report.json";
+      a.click();
+      URL.revokeObjectURL(url);
     });
   </script>
 </body>
