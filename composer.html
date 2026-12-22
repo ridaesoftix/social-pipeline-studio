@@ -37,7 +37,7 @@
           Prepare TikTok Content Posting API uploads with explicit privacy visibility, interaction permissions, commercial disclosures, and Music Usage confirmation.
         </div>
       </div>
-      <a class="btn" href="docs.html#desktop-oauth">Desktop OAuth Setup Guide</a>
+      <a class="btn" href="docs.html">Documentation &amp; UX Guide</a>
     </div>
 
     <div id="modeBanner" class="alert alert-info">
@@ -70,7 +70,8 @@
             <option value="short_limit">Short-Form Creator Limit (60s Max)</option>
           </select>
           <button id="refreshCreatorBtn" type="button" class="btn">Refresh Creator Info</button>
-          <a id="oauthConnectBtn" href="docs.html#desktop-oauth" class="btn btn-primary">Connect TikTok Account</a>
+          <button id="disconnectBtn" type="button" class="btn" style="display:none;">Disconnect</button>
+          <a id="oauthConnectBtn" href="#" class="btn btn-primary">Connect TikTok Account</a>
         </div>
       </div>
     </section>
@@ -302,8 +303,17 @@
       },
     };
 
+    const CLOUD_API_BASE = "https://social-pipeline-api.seansopheak17.workers.dev";
+    const SESSION_KEY = "spa_tiktok_oauth_session_v1";
+    const STATE_KEY = "spa_tiktok_oauth_state_v1";
+    const MAX_SINGLE_CHUNK_BYTES = 20 * 1024 * 1024;
+    const MULTI_CHUNK_BYTES = 10 * 1024 * 1024;
+
     let state = {
       liveBridge: false,
+      liveCloud: false,
+      cloudConfig: null,
+      oauthSession: null,
       creatorInfo: WEB_CREATOR_PRESETS.standard,
       videoDurationSec: 0,
       videoFile: null,
@@ -312,10 +322,25 @@
 
     const el = (id) => document.getElementById(id);
 
+    function computeUploadChunks(fileSize) {
+      if (fileSize <= 0) return { chunkSize: 0, totalChunks: 0, ranges: [] };
+      if (fileSize <= MAX_SINGLE_CHUNK_BYTES) {
+        return { chunkSize: fileSize, totalChunks: 1, ranges: [[0, fileSize - 1]] };
+      }
+      const chunkSize = MULTI_CHUNK_BYTES;
+      const totalChunks = Math.max(1, Math.floor(fileSize / chunkSize));
+      const ranges = [];
+      for (let i = 0; i < totalChunks; i++) {
+        const start = i * chunkSize;
+        const end = i === totalChunks - 1 ? fileSize - 1 : (i + 1) * chunkSize - 1;
+        ranges.push([start, end]);
+      }
+      return { chunkSize, totalChunks, ranges };
+    }
+
     function buildApiPayload() {
       const fileSize = state.videoFile ? state.videoFile.size : 0;
-      const chunkSize = fileSize > 0 ? (fileSize <= 64 * 1024 * 1024 ? fileSize : 10 * 1024 * 1024) : 0;
-      const totalChunks = chunkSize > 0 ? Math.max(1, Math.floor(fileSize / chunkSize)) : 0;
+      const { chunkSize, totalChunks } = computeUploadChunks(fileSize);
       const commOn = el("commercialToggle").checked;
       return {
         post_info: {
@@ -440,6 +465,108 @@
       updatePayloadPreview();
     }
 
+    function randomStateToken() {
+      const bytes = new Uint8Array(18);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function loadStoredSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.access_token) return null;
+        if (parsed.expires_at && Date.now() > parsed.expires_at) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return parsed;
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function saveStoredSession(tokenData) {
+      const expiresIn = Number(tokenData.expires_in || 86400);
+      const session = {
+        access_token: tokenData.access_token,
+        open_id: tokenData.open_id || "",
+        scope: tokenData.scope || "",
+        expires_at: Date.now() + Math.max(60, expiresIn - 60) * 1000,
+      };
+      state.oauthSession = session;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
+
+    function clearStoredSession() {
+      state.oauthSession = null;
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    function buildWebOAuthUrl() {
+      if (!state.cloudConfig || !state.cloudConfig.client_key) return "#";
+      const csrfState = randomStateToken();
+      sessionStorage.setItem(STATE_KEY, csrfState);
+      const qs = new URLSearchParams({
+        client_key: state.cloudConfig.client_key,
+        response_type: "code",
+        scope: state.cloudConfig.scopes || "user.info.basic,video.upload,video.publish",
+        redirect_uri: state.cloudConfig.redirect_uri,
+        state: csrfState,
+      });
+      return `https://www.tiktok.com/v2/auth/authorize/?${qs.toString()}`;
+    }
+
+    function renderCloudConnectionState() {
+      const connected = Boolean(state.oauthSession && state.oauthSession.access_token);
+      el("disconnectBtn").style.display = connected ? "inline-flex" : "none";
+      el("brandSelect").style.display = connected ? "none" : "inline-block";
+      if (connected) {
+        el("modePill").textContent = "Live TikTok Connected";
+        el("modePill").className = "pill live";
+        el("modeBanner").className = "alert alert-ok";
+        el("modeBanner").textContent =
+          "Connected to TikTok Open API v2 (Login Kit + Content Posting API). Live creator_info/query and Direct Post are active.";
+        el("submitPostBtn").textContent = "Post to TikTok";
+        el("oauthConnectBtn").textContent = "Re-authorize TikTok";
+      } else {
+        el("modePill").textContent = "Live Web Studio";
+        el("modePill").className = "pill info";
+        el("modeBanner").className = "alert alert-info";
+        el("modeBanner").innerHTML =
+          `<strong>Live TikTok Web Studio:</strong> Click <strong>Connect TikTok Account</strong> to sign in with TikTok Login Kit, load your live creator capabilities (<code>/v2/post/publish/creator_info/query/</code>), and publish directly via Content Posting API.`;
+        el("submitPostBtn").textContent = "Validate & Export Publish Package";
+        el("oauthConnectBtn").textContent = "Connect TikTok Account";
+      }
+    }
+
+    async function fetchCloudCreatorInfo() {
+      el("errorBanner").style.display = "none";
+      if (!state.oauthSession || !state.oauthSession.access_token) {
+        renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
+        return;
+      }
+      try {
+        const resp = await fetch(`${CLOUD_API_BASE}/api/creator-info`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${state.oauthSession.access_token}`,
+            "Content-Type": "application/json",
+          },
+          body: "{}",
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.error || "Failed to fetch creator_info");
+        }
+        renderCreatorInfo(data);
+      } catch (err) {
+        el("errorBanner").style.display = "block";
+        el("errorBanner").textContent = `Creator info check: ${err.message}. Click 'Re-authorize TikTok' if your session expired.`;
+      }
+    }
+
     async function initBridge() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("caption")) {
@@ -450,43 +577,119 @@
         el("statusBanner").style.display = "block";
         el("statusBanner").textContent = "TikTok account authorized via OAuth! Live creator info loaded.";
       }
-      try {
-        const cfgResp = await fetch("/api/config");
-        if (!cfgResp.ok) throw new Error("web studio mode");
-        const cfg = await cfgResp.json();
-        state.liveBridge = true;
-        el("modePill").textContent = "Desktop Bridge Active";
-        el("modePill").className = "pill live";
-        el("modeBanner").className = "alert alert-ok";
-        el("modeBanner").textContent = "Connected to Social Pipeline Desktop Bridge (http://127.0.0.1:8765) — live /v2/post/publish/creator_info/query/ and Direct Post active.";
-        el("submitPostBtn").textContent = "Post to TikTok";
-        el("oauthConnectBtn").textContent = "Authorize TikTok";
 
-        const brandSel = el("brandSelect");
-        brandSel.innerHTML = "";
-        (cfg.brands || []).forEach((b) => {
-          const opt = document.createElement("option");
-          opt.value = b.slug;
-          opt.textContent = `${b.slug} (${b.tiktok_account || "TikTok"})`;
-          brandSel.appendChild(opt);
-        });
-        if (cfg.brands && cfg.brands.some((b) => b.slug === "khmer-dossier")) {
-          brandSel.value = "khmer-dossier";
+      // 1) Check if running on local Desktop Bridge (127.0.0.1)
+      const isLocalHost =
+        window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      if (isLocalHost) {
+        try {
+          const cfgResp = await fetch("/api/config");
+          if (cfgResp.ok) {
+            const cfg = await cfgResp.json();
+            state.liveBridge = true;
+            el("modePill").textContent = "Desktop Bridge Active";
+            el("modePill").className = "pill live";
+            el("modeBanner").className = "alert alert-ok";
+            el("modeBanner").textContent =
+              "Connected to Social Pipeline Desktop Bridge — live /v2/post/publish/creator_info/query/ and Direct Post active.";
+            el("submitPostBtn").textContent = "Post to TikTok";
+            el("oauthConnectBtn").textContent = "Authorize TikTok";
+
+            const brandSel = el("brandSelect");
+            brandSel.innerHTML = "";
+            (cfg.brands || []).forEach((b) => {
+              const opt = document.createElement("option");
+              opt.value = b.slug;
+              opt.textContent = `${b.slug} (${b.tiktok_account || "TikTok"})`;
+              brandSel.appendChild(opt);
+            });
+            if (cfg.brands && cfg.brands.some((b) => b.slug === "khmer-dossier")) {
+              brandSel.value = "khmer-dossier";
+            }
+            updateOAuthLink();
+            await fetchLiveCreatorInfo();
+            return;
+          }
+        } catch (_err) {
+          // Fall through to Live Cloud Web Studio
         }
-        updateOAuthLink();
-        await fetchLiveCreatorInfo();
-      } catch (_err) {
-        state.liveBridge = false;
-        el("modePill").textContent = "Web Studio";
-        el("modePill").className = "pill info";
-        el("modeBanner").className = "alert alert-info";
-        el("modeBanner").innerHTML =
-          `<strong>Web Studio Mode:</strong> Configure video specs, captions, privacy, interaction controls, and commercial disclosures to validate TikTok Content Posting API compliance and export your Direct Post package. For direct one-click TikTok OAuth uploads, pair with the <a href="docs.html#desktop-oauth">Desktop OAuth Companion</a>.`;
-        el("submitPostBtn").textContent = "Validate & Export Publish Package";
-        el("oauthConnectBtn").textContent = "Connect Desktop Bridge";
-        el("oauthConnectBtn").href = "docs.html#desktop-oauth";
-        renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
       }
+
+      // 2) Live Production Web Studio via Cloudflare Worker API
+      try {
+        const cloudResp = await fetch(`${CLOUD_API_BASE}/api/config`);
+        if (!cloudResp.ok) throw new Error("Cloud API unavailable");
+        const cloudCfg = await cloudResp.json();
+        if (!cloudCfg.client_key) throw new Error("Cloud API missing client_key");
+        state.liveCloud = true;
+        state.cloudConfig = cloudCfg;
+
+        // Handle TikTok OAuth callback (?code=...&state=...)
+        const oauthError = params.get("error");
+        if (oauthError) {
+          el("errorBanner").style.display = "block";
+          el("errorBanner").textContent = `TikTok authorization cancelled or failed: ${params.get("error_description") || oauthError}`;
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        const oauthCode = params.get("code");
+        const returnedState = params.get("state") || "";
+        if (oauthCode) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          const expectedState = sessionStorage.getItem(STATE_KEY) || "";
+          sessionStorage.removeItem(STATE_KEY);
+          if (expectedState && returnedState && expectedState !== returnedState) {
+            el("errorBanner").style.display = "block";
+            el("errorBanner").textContent = "OAuth state mismatch. Please click 'Connect TikTok Account' to try again.";
+          } else {
+            el("statusBanner").style.display = "block";
+            el("statusBanner").textContent = "Completing TikTok OAuth login...";
+            const exResp = await fetch(`${CLOUD_API_BASE}/api/oauth/exchange`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                code: oauthCode,
+                redirect_uri: cloudCfg.redirect_uri,
+              }),
+            });
+            const exData = await exResp.json();
+            if (!exResp.ok) {
+              el("statusBanner").style.display = "none";
+              el("errorBanner").style.display = "block";
+              el("errorBanner").textContent = `TikTok OAuth exchange failed: ${exData.error || exResp.status}`;
+            } else {
+              saveStoredSession(exData);
+              el("statusBanner").style.display = "block";
+              el("statusBanner").textContent =
+                "TikTok account authorized via Login Kit! Live creator capabilities loaded.";
+            }
+          }
+        } else {
+          state.oauthSession = loadStoredSession();
+        }
+
+        renderCloudConnectionState();
+        if (state.oauthSession) {
+          await fetchCloudCreatorInfo();
+        } else {
+          renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
+        }
+        return;
+      } catch (_err) {
+        state.liveCloud = false;
+      }
+
+      // 3) Offline static fallback
+      state.liveBridge = false;
+      el("modePill").textContent = "Web Studio";
+      el("modePill").className = "pill info";
+      el("modeBanner").className = "alert alert-info";
+      el("modeBanner").innerHTML =
+        `<strong>Web Studio Mode:</strong> Configure video specs, captions, privacy, interaction controls, and commercial disclosures to validate TikTok Content Posting API compliance and export your Direct Post package.`;
+      el("submitPostBtn").textContent = "Validate & Export Publish Package";
+      el("oauthConnectBtn").textContent = "View Setup Docs";
+      el("oauthConnectBtn").href = "docs.html";
+      renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
     }
 
     function updateOAuthLink() {
@@ -571,8 +774,24 @@
       }
     });
 
+    el("oauthConnectBtn").addEventListener("click", (evt) => {
+      if (state.liveCloud) {
+        evt.preventDefault();
+        window.location.href = buildWebOAuthUrl();
+      }
+    });
+
+    el("disconnectBtn").addEventListener("click", () => {
+      clearStoredSession();
+      el("statusBanner").style.display = "block";
+      el("statusBanner").textContent = "Disconnected TikTok session from this browser tab.";
+      renderCloudConnectionState();
+      renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
+    });
+
     el("refreshCreatorBtn").addEventListener("click", () => {
       if (state.liveBridge) fetchLiveCreatorInfo();
+      else if (state.liveCloud && state.oauthSession) fetchCloudCreatorInfo();
       else renderCreatorInfo(WEB_CREATOR_PRESETS[el("brandSelect").value] || WEB_CREATOR_PRESETS.standard);
     });
 
@@ -589,11 +808,100 @@
     el("composerForm").addEventListener("submit", async (evt) => {
       evt.preventDefault();
       el("errorBanner").style.display = "none";
+
+      // Live Cloud Web Studio Direct Post flow
+      if (state.liveCloud && state.oauthSession && state.oauthSession.access_token) {
+        state.publishing = true;
+        validateForm();
+        el("statusBanner").style.display = "block";
+        el("statusBanner").textContent = "Initializing TikTok Direct Post upload...";
+
+        try {
+          const file = state.videoFile;
+          const payload = buildApiPayload();
+          const { ranges } = computeUploadChunks(file.size);
+          const token = state.oauthSession.access_token;
+
+          const initResp = await fetch(`${CLOUD_API_BASE}/api/direct-post/init`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+          const initData = await initResp.json();
+          if (!initResp.ok || !initData.publish_id || !initData.upload_url) {
+            throw new Error(initData.error || JSON.stringify(initData));
+          }
+
+          const publishId = initData.publish_id;
+          const uploadUrl = initData.upload_url;
+
+          for (let i = 0; i < ranges.length; i++) {
+            const [start, end] = ranges[i];
+            const slice = file.slice(start, end + 1);
+            el("statusBanner").textContent =
+              `Uploading video chunk ${i + 1} of ${ranges.length} to TikTok...`;
+
+            const putResp = await fetch(`${CLOUD_API_BASE}/api/direct-post/upload-chunk`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": file.type || "video/mp4",
+                "X-TikTok-Upload-Url": uploadUrl,
+                "X-TikTok-Content-Range": `bytes ${start}-${end}/${file.size}`,
+                "X-TikTok-Content-Length": String(end - start + 1),
+              },
+              body: slice,
+            });
+            const putData = await putResp.json();
+            if (!putResp.ok) {
+              throw new Error(putData.error || `Chunk ${i + 1} upload failed`);
+            }
+          }
+
+          el("statusBanner").textContent =
+            `Your video has been uploaded to TikTok and is processing (publish_id: ${publishId}). It may take a few minutes to appear on your profile.`;
+
+          for (let i = 0; i < 15; i++) {
+            await new Promise((r) => setTimeout(r, 3500));
+            const stResp = await fetch(`${CLOUD_API_BASE}/api/direct-post/status`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ publish_id: publishId }),
+            });
+            if (!stResp.ok) break;
+            const stData = await stResp.json();
+            const st = stData.status || "PROCESSING";
+            if (st === "PUBLISH_COMPLETE") {
+              el("statusBanner").textContent =
+                `Published to TikTok! (publish_id: ${publishId} · status: ${st}). Your video is now available on your TikTok profile.`;
+              break;
+            }
+            if (st === "FAILED") {
+              throw new Error(stData.fail_reason || "TikTok reported PUBLISH FAILED");
+            }
+            el("statusBanner").textContent =
+              `Your video has been uploaded to TikTok and is processing (publish_id: ${publishId} · status: ${st}). It may take a few minutes to appear on your profile.`;
+          }
+        } catch (err) {
+          el("errorBanner").style.display = "block";
+          el("errorBanner").textContent = `Publish error: ${err.message}`;
+        } finally {
+          state.publishing = false;
+          validateForm();
+        }
+        return;
+      }
+
       if (!state.liveBridge) {
         downloadJsonPackage();
         el("statusBanner").style.display = "block";
         el("statusBanner").textContent =
-          "Compliance validation passed! Downloaded verified TikTok Direct Post JSON package (connect the Desktop OAuth Bridge to upload directly to TikTok).";
+          "Compliance validation passed! Downloaded verified TikTok Direct Post JSON package. Click 'Connect TikTok Account' above to publish live to TikTok.";
         return;
       }
 
