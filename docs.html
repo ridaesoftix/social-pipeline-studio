@@ -13,18 +13,18 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html">
+      <a class="brand" href="/">
         <img class="brand-logo" src="assets/app-icon.png" alt="Social Pipeline Automation icon" />
         <span>Social Pipeline Automation</span>
       </a>
       <nav class="nav">
-        <a href="index.html">Home &amp; Studio</a>
-        <a href="composer.html">TikTok Composer</a>
-        <a href="validator.html">Spec Validator</a>
-        <a class="active" href="docs.html">Documentation</a>
-        <a href="about.html">About &amp; Support</a>
-        <a href="terms.html">Terms of Service</a>
-        <a href="privacy.html">Privacy Policy</a>
+        <a href="/">Home &amp; Studio</a>
+        <a href="composer">TikTok Composer</a>
+        <a href="validator">Spec Validator</a>
+        <a class="active" href="docs">Documentation</a>
+        <a href="about">About &amp; Support</a>
+        <a href="terms-of-service">Terms of Service</a>
+        <a href="privacy-policy">Privacy Policy</a>
       </nav>
     </div>
   </header>
@@ -38,10 +38,10 @@
 
       <h2>1. End-to-End Creator Publishing Workflow</h2>
       <ol>
-        <li><strong>Episode Preparation (<a href="index.html">Home &amp; Studio</a>):</strong> Creators draft or parse Markdown publishing kits into clean titles, descriptions, hashtags, and collision-free staggered release windows.</li>
-        <li><strong>Local Pre-Flight Validation (<a href="validator.html">Spec Validator</a>):</strong> MP4/MOV video files are verified locally in the browser for resolution, aspect ratio, duration, bitrate, and TikTok <code>FILE_UPLOAD</code> byte-range chunking.</li>
+        <li><strong>Episode Preparation (<a href="/">Home &amp; Studio</a>):</strong> Creators draft or parse Markdown publishing kits into clean titles, descriptions, hashtags, and collision-free staggered release windows.</li>
+        <li><strong>Local Pre-Flight Validation (<a href="validator">Spec Validator</a>):</strong> MP4/MOV video files are verified locally in the browser for resolution, aspect ratio, duration, bitrate, and TikTok <code>FILE_UPLOAD</code> byte-range chunking.</li>
         <li><strong>TikTok Authorization (Login Kit + PKCE):</strong> Creators authorize their TikTok account using OAuth 2.0 with PKCE (<code>S256</code>) and cryptographic state verification for <code>user.info.basic</code>, <code>video.upload</code>, and <code>video.publish</code>.</li>
-        <li><strong>Live Capability Query:</strong> The <a href="composer.html">TikTok Composer</a> queries <code>POST /v2/post/publish/creator_info/query/</code> to populate live nickname, avatar, maximum video post duration, available privacy visibility levels, and account-level Comment, Duet, and Stitch restrictions.</li>
+        <li><strong>Live Capability Query:</strong> The <a href="composer">TikTok Composer</a> queries <code>POST /v2/post/publish/creator_info/query/</code> to populate live nickname, avatar, maximum video post duration, available privacy visibility levels, and account-level Comment, Duet, and Stitch restrictions.</li>
         <li><strong>Explicit Creator Configuration:</strong> Privacy level starts blank with no preset default. Comment, Duet, and Stitch checkboxes default to unchecked and disable automatically when turned off in TikTok settings. Commercial Content disclosures enforce Branded Content privacy restrictions (blocking <code>SELF_ONLY</code>), and affirmative Music Usage Confirmation is required before submission.</li>
         <li><strong>Direct Chunked Upload &amp; Status Tracking:</strong> Approved videos initialize via <code>/v2/post/publish/video/init/</code> (Direct Post) or <code>/v2/post/publish/inbox/video/init/</code> (Draft Inbox), upload via byte-range <code>PUT</code> chunks to TikTok's upload URL, and poll <code>/v2/post/publish/status/fetch/</code> until <code>PUBLISH_COMPLETE</code>.</li>
       </ol>
@@ -92,7 +92,7 @@ http://127.0.0.1:8765/composer.html</pre>
 
       <h2>5. Security, Privacy &amp; Token Revocation</h2>
       <p>
-        OAuth credentials are never embedded in public frontend source code. Creators may disconnect Social Pipeline Automation at any time directly inside TikTok (<strong>Profile &rarr; Menu &rarr; Settings and privacy &rarr; Security and permissions &rarr; Apps and services permissions &rarr; Social Pipeline Automation &rarr; Remove access</strong>) or request full data deletion by emailing <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a> for full legal details.
+        OAuth credentials are never embedded in public frontend source code. Creators may disconnect Social Pipeline Automation at any time directly inside TikTok (<strong>Profile &rarr; Menu &rarr; Settings and privacy &rarr; Security and permissions &rarr; Apps and services permissions &rarr; Social Pipeline Automation &rarr; Remove access</strong>) or request full data deletion by emailing <a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a>. See our <a href="privacy-policy">Privacy Policy</a> and <a href="terms-of-service">Terms of Service</a> for full legal details.
       </p>
     </article>
   </main>
@@ -108,30 +108,30 @@ http://127.0.0.1:8765/composer.html</pre>
       <div class="footer-col">
         <h4>Tools</h4>
         <ul>
-          <li><a href="index.html">Home &amp; Studio Workspace</a></li>
-          <li><a href="composer.html">TikTok Direct Post Composer</a></li>
-          <li><a href="validator.html">Media Spec Validator</a></li>
+          <li><a href="/">Home &amp; Studio Workspace</a></li>
+          <li><a href="composer">TikTok Direct Post Composer</a></li>
+          <li><a href="validator">Media Spec Validator</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Resources</h4>
         <ul>
-          <li><a href="docs.html">Documentation &amp; API Guide</a></li>
-          <li><a href="about.html">About, FAQ &amp; Support</a></li>
+          <li><a href="docs">Documentation &amp; API Guide</a></li>
+          <li><a href="about">About, FAQ &amp; Support</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Legal &amp; Contact</h4>
         <ul>
-          <li><a href="terms.html">Terms of Service</a></li>
-          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms-of-service">Terms of Service</a></li>
+          <li><a href="privacy-policy">Privacy Policy</a></li>
           <li><a href="mailto:seansopheakrida@gmail.com">seansopheakrida@gmail.com</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; 2026 Sean Sopheak Rida &middot; Social Pipeline Automation</span>
-      <span><a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a></span>
+      <span><a href="terms-of-service">Terms of Service</a> &middot; <a href="privacy-policy">Privacy Policy</a></span>
     </div>
   </footer>
 </body>
